@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GeoTam Setup</title>
+
+<style>/* the page font is stored with the page: nothing is loaded from other sites */
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/hanken-grotesk-vietnamese-wght-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/hanken-grotesk-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/hanken-grotesk-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a20);--ink:light-dark(#13232c,#e7eef2);--mute:light-dark(#5b6b74,#9fb0b9);--sea:light-dark(#bfe0ee,#123446);--land:light-dark(#f4ecd8,#4d6152);--off:light-dark(#dcd8cf,#232a27);--line:light-dark(#8a9a8f,#5d7268);--acc:#ff5c5c;--g1:#2e9e5b;--g2:#e1ad1f;--g3:#ef7d22;--g4:#d63c3c;--panel:light-dark(#f2f6f8,#16252d);--edge:light-dark(#d5dfe4,#28404c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);cursor:pointer;font-weight:600}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:not([type=checkbox]):focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input[type=checkbox]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pstart{min-height:40px;padding:0 18px;margin-left:6px}
+@media(min-width:1000px) and (max-width:1500px){.top p{display:none}}
+.chosen{flex:none;background:var(--bg);border:1.5px solid var(--ink);border-radius:10px;padding:5px 8px 6px;margin-bottom:6px}
+.chosen .cbody{max-height:87px;overflow:auto}
+.chd{display:flex;align-items:baseline;gap:6px;margin-bottom:3px}.chd b{font-size:13.5px}.chd span{color:var(--mute);font-size:12px;flex:1}.chd .link{font-size:12px;min-height:22px}
+.ccty{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:2px 0;border-top:1px solid var(--edge)}
+.ccty:first-child{border-top:0}
+.ccn{flex:none;min-width:88px;text-align:left}
+.ccn{min-height:24px;height:24px;padding:0 2px;border:0;background:none;font-weight:700;font-size:12.5px;color:var(--mute);text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}
+.ccn::after{content:':'}
+.chips{display:contents}
+.chip{display:inline-flex;align-items:center;gap:3px;min-height:24px;height:24px;padding:0 3px 0 8px;border:1px solid var(--edge);border-radius:999px;background:var(--panel);font-size:12.5px;font-weight:500}
+.chip span{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;font-size:13px;color:var(--mute)}
+.chip:hover{border-color:var(--ink)}.chip:hover span{background:var(--ink);color:var(--bg)}
+body.s-mixed:not(.m-explore) #world .c:not(.in),body.s-mixed:not(.m-explore) #world .dot:not(.in){pointer-events:none}
+body.s-mixed:not(.m-explore) #world .dot:not(.in){display:none}
+#world .c.ctx{fill:color-mix(in srgb,var(--land),var(--off) 45%)}
+body.s-mixed:not(.m-explore) #feats [data-f]:not(.in){pointer-events:none;opacity:.35}
+body.s-mixed section.mixb{background:color-mix(in srgb,var(--panel),var(--off) 18%);padding-top:16px;padding-bottom:14px;border-top:1px solid var(--edge);box-shadow:inset 0 6px 8px -8px rgb(0 0 0/.12)}
+body.s-mixed section.mixb .panel{background:var(--bg)}
+body.s-mixed.mx-open .mxhd{padding-bottom:12px;margin-bottom:2px;border-bottom:1px solid var(--edge)}
+body.s-mixed .mixsum span{background:var(--bg)}
+.swt{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:0 4px;border:0;background:none;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink)}
+.swt .trk{position:relative;width:42px;height:24px;border-radius:12px;background:var(--off);transition:background .15s;flex:none}
+.swt .knb{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.25);transition:transform .15s}
+.swt[aria-checked=true] .trk{background:var(--ink)}.swt[aria-checked=true] .knb{transform:translateX(18px)}
+.swt:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+.h1s{font-weight:600;color:var(--mute);font-size:.6em;letter-spacing:0}
+.sonly{display:none!important}
+body.student .sonly{display:revert!important}
+body.student .h1s,body.student .world,body.student .top p,body.student .ctrls,body.student .setup,body.student #mixb,body.student .sharebar{display:none!important}
+body.student .app,body.student.s-mixed .app,body.student.s-mixed.mx-open .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"map";overflow:hidden}
+.sinfo{align-items:center;gap:12px;margin-left:auto;font-weight:600;color:var(--mute)}
+body.student .sinfo{display:flex!important}
+.gor{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:2px 0}.gor::before,.gor::after{content:"";flex:1;border-top:1px solid var(--edge)}
+#gexplore{min-height:48px;font-size:16.5px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--ink);color:var(--ink);background:var(--bg)}
+#gexplore svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#gexplore:hover:not(:disabled){background:var(--panel)}#gexplore:disabled,#gplay:disabled{opacity:.55;cursor:wait}
+.gsub{font-size:13.5px;text-align:center;margin-top:-4px!important}
+.sxonly,.sxnote,.sxall-row,.sxall-note{display:none}
+body.student.sx.s-features.fs-multi .sxall-row{display:flex}body.student.sx.s-features.fs-multi .sxall-note{display:block!important;margin:0}
+/* a student exploring: choose what to look at, never a quiz */
+body.student.sx .world,body.student.sx .ctrls{display:flex!important}
+body.student.sx .setup{display:flex!important}
+body.student.sx .mgrp,body.student.sx .subj [data-subj=mixed],body.student.sx .mtip,body.student.sx .stats,body.student.sx .tonly,body.student.sx .sethd span,
+body.student.sx #conts,body.student.sx .nrow,body.student.sx .trow,body.student.sx #start,body.student.sx .b-set .note:not(.mb-note):not(.sxnote):not(.sxall-note),body.student.sx .help-row,body.student.sx .b-pick,body.student.sx .sname{display:none!important}
+body.student.sx .sxonly{display:block}body.student.sx .clab .sxonly{display:inline}
+body.student.sx .key>span:has(>i){display:none}body.student.sx .sxnote{display:block!important;margin:0 0 4px;font-size:14px}
+body.student.sx .b-set .note.mb-note{display:none}body.student.sx.s-ancient .b-set .note.mb-note{display:block!important}
+body.student.sx .qgrp .clab b{display:none}
+#schange{white-space:nowrap;flex:none}
+@media not ((min-width:1000px) and (min-height:560px)){body.student.sx .app{display:flex!important;flex-direction:column}body.student.sx .setup{order:-1;padding:10px 16px 4px;gap:6px}body.student.sx .setup h2{display:none}body.student.sx .sxnote{display:none!important}body.student.sx .setup .panel{padding:8px 12px}body.student.sx .mapcol{order:0}
+ body.student.sx .setup,body.student.sx .b-set,body.student.sx .setup .panel{min-width:0;max-width:100%;box-sizing:border-box;width:100%}body.student.sx .kcrow{min-width:0}body.student.sx .kcrow>select{min-width:0;width:100%;flex:1}}
+@media (min-width:1000px) and (min-height:560px){body.student.sx .app{grid-template-columns:clamp(290px,25vw,340px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"side map"}
+ body.student.sx .setup{grid-row:1/2}}
+
+@media not ((min-width:1000px) and (min-height:560px)){body.student .fig{height:max(340px,calc(100dvh - 250px))}}
+@media(max-width:600px){body.student .fig{height:max(320px,calc(100dvh - 330px))}}
+body.student.gate-on .stats,body.student.gate-on #schange,body.student.gate-on .sname{visibility:hidden}
+.sinfo button{min-height:40px}
+.sname{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;text-align:right}
+.sname b{font-size:20px;color:var(--ink);font-weight:800}.sname b[hidden]{display:none}
+.sname b:not([hidden])+small{font-size:13.5px;font-weight:500}
+.gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgb(15 26 32/.45);padding:16px}
+.gate[hidden]{display:none}
+.gbox{width:min(440px,100%);background:var(--bg);border-radius:18px;padding:28px 26px 22px;box-shadow:0 20px 50px rgb(0 0 0/.25);display:grid;gap:12px}
+.gbox h2{font-size:26px}.gbox p{margin:0;color:var(--mute)}
+.gbox input{height:54px;font-size:20px;font-family:ui-monospace,Menlo,Consolas,monospace;border:1.5px solid var(--edge);border-radius:12px;padding:0 14px;background:var(--bg);color:var(--ink)}
+.gbox input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink),transparent 78%)}
+.gbox .pri{min-height:52px;font-size:18px}
+.gmsg{min-height:1.4em;color:var(--bad,#c0392b)!important;font-weight:600}
+.sharebar{justify-content:space-between;gap:10px 24px}
+.sh-main,.sh-test{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.sh-main h2{font-size:17px;margin:0 2px 0 0;white-space:nowrap}
+.mycode{display:block;flex:1 1 0;min-width:240px;min-height:40px;padding:8px 14px;border:1.5px dashed var(--ink);border-radius:10px;background:var(--panel);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15.5px;font-weight:700;line-height:1.4;white-space:normal;word-break:break-all;user-select:all;cursor:text}
+.mycode{user-select:none}.mycode .mctext{user-select:all;flex:1;min-width:0;max-height:5.6em;overflow:auto}
+.mycode.long.open{display:flex;align-items:flex-start;gap:10px}.mycode.long.open .mchide{margin:1px 0 0;flex:none}
+.mycode.long:not(.none){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mycode .mcready{font-family:"Hanken Grotesk",system-ui,sans-serif;font-weight:700;font-size:15.5px}.mycode .mcn{font-family:"Hanken Grotesk",system-ui,sans-serif;font-weight:500;font-size:14px;color:var(--mute)}
+.mycode .link{font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:13.5px;min-height:24px;margin-left:auto;user-select:none}.mycode .mchide{margin-left:6px}
+.mycode.none{font-family:inherit;font-weight:500;font-size:14px;color:var(--mute);border-style:solid;border-color:var(--edge)}
+.sharebar #copy,.sharebar .btn{display:inline-flex;align-items:center;gap:7px;height:40px;min-height:40px;padding:0 16px;font-weight:700;font-size:15px}
+.sharebar #copy svg,.sharebar .btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sharebar .btn{border:1.5px solid var(--ink);border-radius:10px;color:var(--ink);text-decoration:none;background:var(--bg)}
+.sharebar .btn:hover{background:var(--panel)}
+.sharebar #copy{width:140px;justify-content:center;flex:none}
+.sharebar #copy.done{background:var(--g1);border-color:var(--g1)}
+.sharebar{flex-wrap:nowrap}.sh-main{flex-wrap:nowrap;min-width:0;flex:1}
+.sh-test{position:relative;flex:none}
+.sh-test summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:600;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.sh-test summary::-webkit-details-marker{display:none}.sh-test[open] summary{color:var(--ink)}
+.sh-pop{position:absolute;right:0;bottom:calc(100% + 8px);z-index:20;width:340px;background:var(--bg);border:1px solid var(--edge);border-radius:12px;padding:12px;box-shadow:0 10px 30px rgb(0 0 0/.16);display:grid;gap:8px}
+.sh-pop label{font-size:13.5px;font-weight:600;color:var(--mute)}.sh-row{display:flex;gap:8px}.sh-row .code{flex:1;min-width:0;max-width:none}
+.sh-row #loadcode{height:40px;min-height:40px;padding:0 14px;white-space:nowrap;flex:none}
+@media(max-width:1260px){.sh-main h2{display:none}}
+.sharebar .btn,.sharebar #copy,.sh-test summary{white-space:nowrap;flex:none}
+@media(max-width:720px){.sharebar,.sh-main{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;padding-block:20px 14px}
+.top h1{font-size:clamp(30px,4vw,44px);font-weight:800}
+.top p{margin:4px 0 0;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.ctrls{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:flex-end;gap:10px 18px;margin-left:auto}
+.top>div:first-child{flex:1 1 240px}
+@media(min-width:1000px){.top{flex-wrap:nowrap}.ctrls{flex-wrap:nowrap;flex:none;gap:12px}.ctrls .seg{flex-wrap:nowrap;gap:5px}.ctrls button{padding:0 13px;font-size:15px}.mgrp{padding-left:16px}}
+.subj{padding-left:0;border-left:0}
+.cgrp{display:flex;flex-direction:column;gap:6px;min-width:0}
+.clab{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--mute);white-space:nowrap}
+.clab b{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:11.5px;letter-spacing:0}
+.mhint{font-weight:500;text-transform:none;letter-spacing:0;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.mhint:not(:empty)::before{content:"· ";}
+.mgrp{padding-left:18px;border-left:2px solid var(--edge)}
+.modes{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:3px;gap:3px}
+.modes button{border:0;border-radius:9px;background:none;display:inline-flex;align-items:center;gap:7px;min-height:36px}
+body.s-ancient .mgrp .clab b{display:none}
+.modes button{position:relative}
+.mtip{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);width:250px;padding:10px 12px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:400;line-height:1.4;text-align:left;white-space:normal;box-shadow:0 6px 20px rgb(0 0 0/.18);opacity:0;visibility:hidden;transition:opacity .12s;pointer-events:none;z-index:50}
+.mtip b{display:block;font-weight:700;margin-bottom:2px}
+.mtip::before{content:"";position:absolute;top:-6px;left:50%;margin-left:-6px;border:6px solid transparent;border-top:0;border-bottom-color:var(--ink)}
+.subj button{position:relative}
+.modes button:hover .mtip,.modes button:focus-visible .mtip,.subj button:hover .mtip,.subj button:focus-visible .mtip{opacity:1;visibility:visible;transition-delay:.25s}
+#m-explore .mtip{left:auto;right:-4px;transform:none}#m-explore .mtip::before{left:auto;right:28px}
+.subj button:last-child .mtip{left:auto;right:-4px;transform:none}.subj button:last-child .mtip::before{left:auto;right:24px}
+html{overflow-x:clip}
+@media(hover:none){.mtip{display:none}}
+.modes button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.modes button:not([aria-pressed=true]):hover{background:var(--bg)}
+body.s-ancient .mgrp{padding-left:0;border-left:0}
+@media(max-width:600px){.ctrls{margin-left:0;justify-content:flex-start}.mgrp{padding-left:0;border-left:0}}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ttl{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.world{background:light-dark(#f7f0e7,#241d16);border:1px solid light-dark(#e2d2bd,#54432f);border-radius:999px;padding:3px;gap:2px}
+.world button{min-height:34px;border:0;border-radius:999px;padding:0 14px;font-size:14px;background:none}
+.world button{color:light-dark(#6e4a25,#e2c49f);font-weight:600}.world button:hover:not([aria-pressed=true]){background:light-dark(#efe3d3,#33281d)}
+.world button[aria-pressed=true]{background:#8a5a2b;color:#fff}
+body.s-ancient .qgrp{display:none}
+@media(min-width:1000px) and (max-width:1260px){.top p{display:none}.top h1{font-size:27px}.ctrls{gap:10px}.ctrls button{padding:0 9px;font-size:14px}.world button{padding:0 10px;font-size:13.5px}.mgrp{padding-left:12px}.mhint{display:none}.top{padding-block:10px}}
+@media(min-width:1000px){.ctrls button{padding:0 11px;font-size:14.5px}.world button{padding:0 13px;font-size:14px}}
+</style>
+<header class="wrap top">
+  <div>
+    <div class="ttl"><h1>GeoTam <span class="h1s">Setup</span></h1><div class="seg world" role="group" aria-label="Which world map"><button data-world="modern" aria-pressed="true">Modern</button><button data-world="ancient" aria-pressed="false">Ancient</button></div></div>
+    <p>Choose a quiz, choose how to play, then copy the code for students.</p>
+  </div>
+  <div class="sinfo sonly" id="sinfo"><span class="sname" id="sname"><b id="sttl"></b><small id="sdesc"></small></span><button id="schange">Enter a new code</button></div>
+  <div class="ctrls">
+  <div class="cgrp qgrp">
+    <span class="clab" id="qlab"><b aria-hidden="true">1</b><span class="tonly">Quiz Type:</span><span class="sxonly">Show:</span></span>
+    <div class="seg subj" role="group" aria-labelledby="qlab">
+      <button data-subj="countries" aria-pressed="true" aria-describedby="tip-countries">Countries<span class="mtip" role="tooltip" id="tip-countries"><b>Countries</b>Find or name countries on the world map. Pick whole continents or single countries.</span></button>
+      <button data-subj="capitals" aria-pressed="false" aria-describedby="tip-capitals">Capitals<span class="mtip" role="tooltip" id="tip-capitals"><b>Capitals</b>Find it gives a capital city and you click its country. Name it shows a country and you type its capital.</span></button>
+      <button data-subj="cities" aria-pressed="false" aria-describedby="tip-cities">Cities<span class="mtip" role="tooltip" id="tip-cities"><b>Cities</b>Cities inside one country, shown with its county or province borders. Choose a country, then the cities.</span></button>
+      <button data-subj="regions" aria-pressed="false" aria-describedby="tip-regions">States &amp; Provinces<span class="mtip" role="tooltip" id="tip-regions"><b>States &amp; Provinces</b>The states, provinces or counties of one country, such as the US states or Taiwan’s counties and cities. Choose a country first.</span></button>
+      <button data-subj="features" aria-pressed="false" aria-describedby="tip-features">Geographic Features<span class="mtip" role="tooltip" id="tip-features"><b>Geographic Features</b>Mountains, mountain ranges, rivers, lakes and deserts, for the whole world, one continent or one country.</span></button>
+      <button data-subj="mixed" aria-pressed="false" aria-describedby="tip-mixed">Mixed<span class="mtip" role="tooltip" id="tip-mixed"><b>Mixed</b>Build one quiz from countries, cities and geographic features together, then share it as a code.</span></button>
+    </div>
+  </div>
+  <div class="cgrp mgrp">
+    <span class="clab" id="mlab"><b aria-hidden="true">2</b>Mode:<span class="mhint" id="mhint" hidden></span></span>
+    <div class="seg modes" role="group" aria-labelledby="mlab">
+      <button id="m-find" data-mode="find" aria-pressed="true" aria-describedby="tip-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>Find it<span class="mtip" role="tooltip" id="tip-find"><b>Find it</b>The quiz names a place. Click it on the map. You get three tries for each one.</span></button>
+      <button id="m-name" data-mode="name" aria-pressed="false" aria-describedby="tip-name"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>Name it<span class="mtip" role="tooltip" id="tip-name"><b>Name it</b>A place flashes on the map. Type its name. You get three tries for each one.</span></button>
+      <button id="m-explore" data-mode="explore" aria-pressed="false" aria-describedby="tip-explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M16 8l-2 6-6 2 2-6z"/></svg>Explore<span class="mtip" role="tooltip" id="tip-explore"><b>Explore</b>No questions and no score. Hover over or tap any place to see its name and learn the map.</span></button>
+    </div>
+  </div>
+  </div>
+</header>
+
+<style>
+.stage{background:var(--sea);position:relative}
+.bar{position:absolute;left:max(16px,3vw);top:14px;right:max(16px,3vw);display:flex;flex-wrap:wrap;gap:10px;align-items:center;pointer-events:none;z-index:2}
+.prompt{pointer-events:auto;background:var(--bg);border-radius:14px;padding:10px 16px;box-shadow:0 2px 0 var(--edge);display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:100%}
+.prompt .q{font-size:clamp(20px,3vw,30px);font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.xone{display:inline-flex;gap:6px;align-items:baseline;min-width:0;max-width:100%}.xone>.lab{flex:none;white-space:nowrap}.xone>b{min-width:0}.xone b{font-size:17px;color:var(--ink)}
+.xrows{display:grid;gap:2px;padding:2px 0}
+.xr{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.xr .lab{min-width:4.6em}
+.xr b{font-size:17px;font-weight:700;color:var(--ink)}
+.xr.x1 b{font-size:clamp(20px,2.6vw,28px);font-weight:800;letter-spacing:-.01em}
+.prompt .qc{color:var(--ink);font-size:clamp(18px,2.4vw,24px)}
+.prompt .lab{color:var(--mute);font-size:14px}
+.prompt form{display:flex;gap:8px;flex-wrap:wrap}
+.prompt input{font-size:16px;height:44px;border:1px solid var(--edge);border-radius:10px;padding:0 12px;width:min(260px,60vw);background:var(--bg)}
+.stats{pointer-events:auto;margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.stat{background:var(--bg);border-radius:10px;padding:6px 12px;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat b{font-size:17px}
+.fb{position:absolute;left:50%;bottom:24px;z-index:5;pointer-events:none;display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 16px;border-radius:18px;padding:16px 28px;color:#fff;box-shadow:0 12px 40px rgb(0 0 0/.25);opacity:0;transform:translate(-50%,-8px) scale(.96);transition:opacity .18s,transform .18s;max-width:calc(100% - 32px)}
+.fb::before{grid-row:1/3;font-size:44px;font-weight:800;line-height:1}
+.fb.ok::before{content:"✓"}.fb.bad::before{content:"✗"}
+.fb.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.fb.ok{background:var(--g1)}.fb.bad{background:var(--g4)}
+.fb b{font-size:clamp(22px,2.4vw,30px);line-height:1.1}.fb span{font-size:17px;font-weight:500}
+.stat.low{background:var(--g4);color:#fff}
+.fig{position:relative;height:clamp(340px,62vw,720px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.fig>svg:active{cursor:grabbing}
+.zoom{position:absolute;right:max(16px,3vw);bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.zoom button{width:44px;padding:0;font-size:22px;line-height:1}
+.tip .tr{display:block;line-height:1.35;font-weight:500}
+.tip .tr b{font-weight:700}
+.tip{position:absolute;z-index:3;pointer-events:none;background:var(--ink);color:var(--bg);padding:4px 10px;border-radius:8px;font-size:14px;font-weight:600;white-space:nowrap;transform:translate(-50%,-130%);opacity:0;transition:opacity .15s}
+.tip.on{opacity:1}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-weight:600}
+#world .c,#world .o{stroke:var(--line);stroke-width:.6px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#world .o{fill:var(--off);pointer-events:none}#world .o[data-on]{pointer-events:auto;cursor:default}
+body:not(.m-explore) #world :is(.c,.dot,.kdot,.fd,.fg,.fl,.flh,.pk,.cp,.ap,.rg,.rdot,.rvh):not(.in){cursor:default}
+#world .o.in{fill:var(--land)}
+#world .c{fill:var(--off);cursor:pointer}
+#world .c.in{fill:var(--land)}
+#world .c.in:hover,#world .dot.in:hover{fill:color-mix(in srgb,var(--land),var(--acc) 30%)}
+#world .dot{fill:var(--off);stroke:var(--line);stroke-width:.8px;vector-effect:non-scaling-stroke;cursor:pointer}
+#world .dot.in{fill:var(--land);stroke:var(--ink)}
+#world .r1{fill:var(--g1)!important}#world .r2{fill:var(--g2)!important}#world .r3{fill:var(--g3)!important}#world .r4{fill:var(--g4)!important}
+#world .kdot{fill:var(--bg);stroke:var(--ink);stroke-width:1.4px;vector-effect:non-scaling-stroke;cursor:pointer;opacity:.35}
+#world .kdot.in{opacity:1}
+#world .kdot.in:hover,#world .kdot.in.near{fill:var(--acc)}
+#world .fd{fill:#e3c27e;stroke:#b8954a;stroke-width:.6px;vector-effect:non-scaling-stroke;opacity:.25;cursor:pointer}
+#world .fg{fill:#a1785a;stroke:#7d5a3f;stroke-width:.6px;vector-effect:non-scaling-stroke;opacity:.22;cursor:pointer}
+#world .fd.in{opacity:.6}#world .fg.in{opacity:.55}
+#world .fl{fill:#5aa7d6;stroke:#2f7fb0;stroke-width:.6px;vector-effect:non-scaling-stroke;opacity:.45;cursor:pointer}#world .fl.in{opacity:1}
+#world .rv{fill:none;stroke:#2f7fb0;stroke-width:1.2px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:.35;pointer-events:none}
+#world .rv.in{stroke-width:2.2px;opacity:1}
+#world .rvh{fill:none;stroke:transparent;stroke-width:14px;vector-effect:non-scaling-stroke;cursor:pointer;pointer-events:stroke} #world .flh{fill:none!important;stroke:transparent;stroke-width:12px;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer;pointer-events:stroke} #world .flh.ask{stroke:var(--acc);stroke-opacity:.55;stroke-width:6px}
+#world .pk{fill:#6b4a2f;stroke:#fff;stroke-width:1px;vector-effect:non-scaling-stroke;opacity:.4;cursor:pointer}#world .pk.in{opacity:1}
+#world .fd.in:hover,#world .fg.in:hover,#world .fl.in:hover,#world .pk.in:hover{fill:var(--acc)}
+body.s-features #world .dot,body.s-capitals.m-explore #world .dot,body.s-ancient #world .dot{display:none}
+body.s-capitals:not(.m-explore) #world .cp{display:none}
+#world .cp{fill:var(--off);stroke:var(--ink);stroke-width:1.6px;vector-effect:non-scaling-stroke;opacity:.3;cursor:pointer}
+#world .cp.in{fill:#fff;opacity:1}#world .cp.in:hover,#world .cp.near{fill:var(--acc)}
+#world .ask2{fill:color-mix(in srgb,var(--land),var(--acc) 35%)!important}
+body.s-ancient #world .c,body.s-ancient #world .o{fill:var(--land);stroke:none}
+#world .ap{stroke:#3b2f2a;stroke-width:.7px;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer;opacity:.3}
+#world .ap.in{opacity:.9}#world .ap.bg{opacity:.18;fill:#9d968c}
+#world .ap.in:hover{fill:var(--acc)}
+#world .h0{fill:#d98c5f}#world .h1{fill:#8fb996}#world .h2{fill:#e6c46b}#world .h3{fill:#7fa7d1}#world .h4{fill:#c99aa8}#world .h5{fill:#a594c9}#world .h6{fill:#e3a45d}#world .h7{fill:#6fa39a}
+#world .hl:not(.ap){fill:var(--acc)!important;stroke:var(--ink)}
+#world .ap.hl{stroke:var(--ink);stroke-width:2.6px;opacity:1}
+#world .rv.hl{stroke:var(--acc)!important;stroke-width:4px}
+#world .c.under{fill:none!important;stroke:none!important}
+#world .admf{fill:var(--land);pointer-events:none}
+#world .rg{fill:var(--off);stroke:var(--line);stroke-width:.7px;vector-effect:non-scaling-stroke;cursor:pointer}
+#world .rg.in{fill:var(--land)}
+#world .rg.in:hover{fill:color-mix(in srgb,var(--land),var(--acc) 30%)}
+#world .rdot{fill:var(--off);stroke:var(--line);stroke-width:.8px;vector-effect:non-scaling-stroke;cursor:pointer}
+#world .rdot.in{fill:var(--land);stroke:var(--ink)}
+#world .rdot.in:hover{fill:color-mix(in srgb,var(--land),var(--acc) 30%)}
+#world .admb{fill:none;stroke:color-mix(in srgb,var(--line),var(--land) 35%);stroke-width:.8px;vector-effect:non-scaling-stroke;stroke-dasharray:3 2;pointer-events:none}
+#world .admo{fill:none;stroke:var(--line);stroke-width:1px;vector-effect:non-scaling-stroke;pointer-events:none}
+#adm text{fill:color-mix(in srgb,var(--mute),var(--land) 15%);paint-order:stroke;stroke:var(--land);font-weight:600;letter-spacing:.02em;pointer-events:none;font-family:"Hanken Grotesk",system-ui,sans-serif}
+#labs text{fill:var(--ink);paint-order:stroke;stroke:var(--bg);font-weight:700;pointer-events:none;dominant-baseline:middle;font-family:"Hanken Grotesk",system-ui,sans-serif}
+#labs text.gone,#adm text.spoil{display:none!important}
+body.s-cities:not(.m-explore) #adm text{display:none}
+body.s-cities:not(.m-explore) #world .kdot:not(.in){display:none}
+#mlabs{display:none;pointer-events:none}
+body.s-ancient.mb-on #mlabs,body.s-ancient #mlabs.hl-only{display:block}
+#mlabs.hl-only text:not(.mlh){display:none}
+#mlabs text{fill:#a3102a;paint-order:stroke;stroke:rgb(255 255 255/.85);font-weight:700;letter-spacing:.01em;font-family:"Hanken Grotesk",system-ui,sans-serif}
+#modb{display:none}
+body.s-ancient #modb{display:block}
+#world .mb{fill:none;stroke:#d7263d;stroke-width:1px;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none;opacity:.8}
+body.s-ancient:not(.mb-on) #world .mb:not(.mbh){display:none}
+#world .mb.mbh{stroke-width:2.6px;opacity:1;fill:rgb(215 38 61/.12)}
+#world .ask{fill:var(--acc)!important;animation:pulse 1s ease-in-out infinite alternate}
+#world .wrong{fill:#7a1f1f!important} #world .flh.hl,#world .flh.ask{stroke:var(--acc);stroke-opacity:.55;stroke-width:6px}
+#world .rv.r1{stroke:var(--g1)}#world .rv.r2{stroke:var(--g2)}#world .rv.r3{stroke:var(--g3)}#world .rv.r4{stroke:var(--g4)}#world .rv.ask{stroke:var(--acc);stroke-width:4px}#world .rv.wrong{stroke:#7a1f1f}
+#world .rv,#world .rvh,#world .flh{fill:none!important}
+#world .fd.r1,#world .fg.r1,#world .fd.r2,#world .fg.r2,#world .fd.r3,#world .fg.r3,#world .fd.r4,#world .fg.r4,#world .fd.ask,#world .fg.ask{opacity:.8}
+@keyframes pulse{from{opacity:1}to{opacity:.45}}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);padding-block:10px}
+.key .credits{flex-basis:100%;font-size:12.5px}
+.key .credits a{color:inherit}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(max-width:600px){.bar{position:static;padding:10px 16px 0}.prompt{width:100%}.stats{margin-left:0}.fig{height:68vw;min-height:300px}}
+</style>
+<div class="app">
+<section class="mixb" id="mixb" aria-label="Build a mixed quiz">
+  <div class="mxhd"><h2>Mixed quiz</h2><div class="mixsum" id="mixsum"></div><div class="mxctl" id="mxctl"></div><button class="swt" id="mxtog" role="switch" aria-checked="true" aria-controls="mxcols"><span class="trk" aria-hidden="true"><span class="knb"></span></span>Options</button></div>
+  <div class="cols" id="mxcols">
+    <div class="mcol"><div class="mch"><h3>Countries</h3><span><button class="link" data-mall="1">Whole world</button></span></div><div class="panel"><input class="find" data-ms="c" type="search" placeholder="Search countries" aria-label="Search countries"><div class="list mixl" data-ml="c"></div></div></div>
+    <div class="mcol"><div class="mch"><h3>Cities</h3></div><div class="panel"><div class="msr"><select class="msel" id="mkc" aria-label="Country or capital cities"></select><input class="find" data-ms="k" type="search" placeholder="Search cities" aria-label="Search cities"></div><div id="kchosen"></div><div class="list mixl" data-ml="k"></div></div></div>
+    <div class="mcol"><div class="mch"><h3>Geographic features</h3></div><div class="panel"><div class="msr"><select class="msel" id="mfs" aria-label="Where"></select><input class="find" data-ms="f" type="search" placeholder="Search features" aria-label="Search features"></div><div class="list mixl" data-ml="f"></div></div></div>
+  </div>
+</section>
+<div class="mapcol">
+<section class="stage" aria-label="Map">
+  <div class="bar">
+    <div class="prompt" id="prompt" aria-live="polite"><span class="lab">Loading The Map…</span></div>
+    <div class="stats">
+      <span class="stat"><b id="s-done">0</b> / <span id="s-tot">0</span></span>
+      <span class="stat">Correct <b id="s-pct">0</b></span>
+      <span class="stat"><b id="s-time">0:00</b></span>
+    </div>
+  </div>
+  <div class="fig" id="fig">
+    <svg id="map" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="World map"><g id="world"></g></svg>
+    <div class="load" id="load">Loading map 0 KB</div>
+    <div class="tip" id="tip"></div>
+    <div class="fb" id="fb" role="status" aria-live="assertive"></div>
+    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Fit the map to this quiz" style="font-size:14px">Fit</button></div>
+  </div>
+</section>
+<div class="wrap key"><span><i style="background:var(--g1)"></i>First try</span><span><i style="background:var(--g2)"></i>Second try</span><span><i style="background:var(--g3)"></i>Third try</span><span><i style="background:var(--g4)"></i>Missed</span><span><i style="background:var(--off);outline:1px solid var(--line)"></i>Not in this quiz</span><span>Drag to move. Zoom with + and −, pinch, scroll (Ctrl + scroll on small screens) or double-click the sea. Tiny countries are dots.</span><span class="credits">Map data: <a href="https://www.naturalearthdata.com/">Natural Earth</a>, <a href="https://www.geoboundaries.org/" title="Open licences that vary by country: CC BY, CC BY-SA, ODbL or public domain">geoBoundaries</a> · Cities: <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0) · Ancient borders: <a href="https://github.com/aourednik/historical-basemaps" title="historical-basemaps by A. Ourednik">A. Ourednik</a> (GPL-3.0) · <span class="ver" title="Version">V12232026b</span></span></div>
+<style>
+.ver{color:var(--mute);font-variant-numeric:tabular-nums}
+.res{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgb(10 20 26/.45)}
+.res[hidden]{display:none}
+.res .box{background:var(--bg);border-radius:18px;padding:24px;width:min(560px,100%);max-height:calc(100svh - 32px);overflow:auto;box-shadow:0 20px 60px rgb(0 0 0/.3)}
+.res h2{font-size:30px}
+.big{font-size:clamp(52px,9vw,80px);font-weight:800;line-height:1;margin:10px 0 6px;font-variant-numeric:tabular-nums}
+.bigrow{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:10px 0 6px}
+.bigrow .big{margin:0}
+.bigl{font-size:20px;font-weight:600;color:var(--mute)}
+.res table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:16px}
+.res th{text-align:left;font-weight:500;color:var(--mute);padding:6px 0;border-bottom:1px solid var(--edge)}
+.res td{text-align:right;font-weight:700;padding:6px 0;border-bottom:1px solid var(--edge);white-space:nowrap;font-variant-numeric:tabular-nums}
+.res h3{margin:0;font-size:17px}
+.miss{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
+.miss span{background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:4px 10px;font-size:15px}
+.res .row{margin-top:0}
+</style>
+<section class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="g-title">
+  <form class="gbox" id="gform">
+    <h2 id="g-title">Enter your quiz code</h2>
+    <p>Type or paste the code your teacher gave you.</p>
+    <input id="gcode" aria-label="Quiz code" placeholder="Quiz code" spellcheck="false" autocomplete="off" autocapitalize="off">
+    <button class="pri" id="gplay" type="submit" disabled>Loading the map…</button>
+    <p class="gmsg" id="gmsg" role="alert"></p>
+    <div class="gor"><span>or</span></div>
+    <button type="button" id="gexplore" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M16 8l-2 6-6 2 2-6z"/></svg>Just explore the map</button>
+    <p class="gsub">No quiz and no score. Look around and learn the map.</p>
+  </form>
+</section>
+<section class="res" id="res" hidden role="dialog" aria-modal="true" aria-labelledby="r-title">
+  <div class="box">
+    <h2 id="r-title">Quiz complete!</h2>
+    <div class="bigrow"><div class="big" id="r-pct">0</div><div class="bigl" id="r-big"></div></div>
+    <table><tbody id="r-rows"></tbody></table>
+    <h3>Missed or needed help</h3>
+    <div class="miss" id="r-miss"></div>
+    <div class="row"><button class="pri" id="again">Play again</button><button id="retry">Practice these again</button><button id="newcode" class="sonly">Enter a new code</button><button id="resclose">Close</button></div>
+  </div>
+</section>
+</div>
+
+<style>
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);grid-template-areas:"a b";gap:20px 28px;align-content:start;padding-block:24px 48px;border-top:1px solid var(--edge)}
+.setup h2{font-size:24px;margin-bottom:10px}
+.b-set{grid-area:a}.b-pick{grid-area:b}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px}
+.conts{display:grid;gap:8px}
+.ct{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:1px solid var(--edge);border-radius:12px;background:var(--bg);cursor:pointer;font-weight:700;font-size:16px}
+.ct.on{border-color:var(--ink)}
+.ct input,.list input{width:20px;height:20px;accent-color:var(--ink);flex:none;margin:0}
+.ct .nm{display:flex;flex:1;align-items:center;gap:8px}
+.ct small{margin-left:auto;color:var(--mute);font-weight:600;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.code{font-family:ui-monospace,monospace;font-size:15px;height:44px;border:1px solid var(--edge);border-radius:10px;padding:0 12px;background:var(--bg);flex:1 1 160px}
+.find{width:100%;height:44px;font-size:16px;border:1px solid var(--edge);border-radius:10px;padding:0 12px;background:var(--bg);margin-bottom:6px}
+.list{max-height:560px;overflow:auto;padding-right:4px}
+.grp{border-bottom:1px solid var(--edge)}
+.grp:last-child{border-bottom:0}
+.grp[hidden]{display:none}
+.hd{display:flex;align-items:center;gap:6px;padding:4px 0}
+.tog{flex:1;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 4px;border:0;background:none;font-weight:800;font-size:16px;text-align:left;border-radius:8px}
+.tog:hover{background:var(--bg)}
+.tog small{margin-left:auto;color:var(--mute);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chev{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;flex:none;margin:0 2px}
+.grp.open .chev{transform:rotate(45deg)}
+.ga{display:flex;gap:4px}
+.ga button{min-height:32px;padding:0 9px;font-size:13px}
+.items{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;padding:2px 2px 10px}
+.grp.open .items{display:grid}
+.items label{display:flex;gap:7px;align-items:center;min-height:30px;font-size:14px;line-height:1.15;cursor:pointer}
+.items label span{overflow-wrap:anywhere}
+.items label[hidden]{display:none}
+.empty{color:var(--mute);padding:28px 8px;text-align:center}
+.sharebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px max(16px,3vw) 32px;max-width:1240px;margin:0 auto}
+.sharebar h2{font-size:19px;margin:0 6px 0 0}
+.sharebar .code{flex:1 1 220px;max-width:420px}
+.sharebar{position:relative}
+.sharebar .link{margin-left:auto}
+.pop{position:absolute;right:16px;bottom:calc(100% + 8px);z-index:6;max-width:min(460px,calc(100% - 32px));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.4;box-shadow:0 10px 30px rgb(0 0 0/.25)}
+.pop[hidden]{display:none}
+.pop .shown{display:block;margin-top:4px;color:var(--bg);font-size:13px}
+.link{min-height:32px;padding:0;border:0;background:none;color:var(--mute);font-weight:500;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.link:hover{color:var(--ink)}
+.code::placeholder{font-family:"Hanken Grotesk",system-ui,sans-serif;color:var(--mute)}
+.shown{font-family:ui-monospace,monospace;user-select:all;color:var(--ink);overflow-wrap:anywhere}
+
+.sethd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sethd span{display:flex;gap:14px}
+.kcrow{display:none;gap:8px;align-items:center;font-weight:600}
+.b-set .kcrow{margin-bottom:12px}
+.b-set .kcrow>label,.b-set .kcrow>.hl-lab{flex:none;min-width:78px}
+.b-set .kcrow>select,.b-set .kcrow>.seg{flex:1;min-width:0}
+.kcrow select{flex:1;height:44px;font-size:16px;border:1px solid var(--edge);border-radius:10px;padding:0 10px;background:var(--bg)}
+body.s-cities .kc-row,body.s-regions .kc-row,body.s-cities .help-row,body.s-features .fs-row,body.s-ancient .era-row,body.s-ancient .mb-row{display:flex}
+.mb-note{display:none}body.s-ancient .mb-note{display:block;margin:0 0 4px;font-size:13px}
+.mixb{display:none}
+body.s-mixed .mixb{display:block;padding:12px max(16px,3vw);border-bottom:1px solid var(--edge);background:var(--bg)}
+body.s-mixed .setup{display:none}
+.mxhd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+body.s-mixed .sw{display:none}
+.clk{display:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mxctl .trow label{display:flex;align-items:center;color:var(--mute)}.mxctl .clk{display:block}.mxctl .tl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mxctl{gap:8px 10px}.mxctl .trow{display:flex;align-items:center;gap:6px}
+.mxhd h2{font-size:20px;margin:0;white-space:nowrap}
+.mxctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-left:auto}
+.mxctl .row,.mxctl .trow{margin:0}
+.mxctl .trow select,.mxctl .trow input{height:40px}
+.mxctl #start{flex:none;min-height:40px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+body.s-mixed:not(.mx-open) .cols{display:none}
+.mcol{display:flex;flex-direction:column;min-height:0;min-width:0}
+.mch{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;margin-bottom:4px}
+.mch h3{margin:0;font-size:16px}
+.mch .link{min-height:28px}
+.mcol .panel{flex:1;display:flex;flex-direction:column;min-height:0;padding:10px}
+.msel{width:100%;height:40px;font-size:15px;border:1px solid var(--edge);border-radius:10px;padding:0 8px;background:var(--bg);margin-bottom:6px}
+.msr{display:flex;gap:6px;margin-bottom:6px}.msr .msel{flex:1 1 48%;min-width:0;margin:0;height:44px}.msr .find{flex:1 1 52%;min-width:0;margin:0}
+.mixb .find{height:42px}
+.mixl{flex:1;min-height:0;max-height:520px;overflow:auto}
+.mixb .items{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.mixb .tog{font-size:15px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.mxctl{margin-left:0}}
+.mixsum{display:flex;flex-wrap:wrap;gap:6px}
+.mixsum span{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--edge);border-radius:999px;padding:3px 4px 3px 12px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.mixsum button{min-height:24px;height:24px;width:24px;padding:0;font-size:16px;line-height:1;border-radius:999px;display:inline-grid;place-items:center;color:var(--mute)}.mixsum button:hover{color:var(--ink);background:var(--panel)}
+.mixsum .tot{background:none!important;border:0;padding:3px 2px 3px 0;font-weight:800;font-size:15px}
+.mixsum .none0{color:var(--mute);font-weight:500;padding-right:12px}
+#adm text{display:none!important}
+body.s-mixed #world .c.under{pointer-events:all}
+body.s-mixed:not(.m-explore) #world .kdot:not(.in){display:none}
+.items label .capm{color:var(--mute);font-size:12px;margin-left:4px}
+.mbt,.sxat{gap:4px;flex:1}.mbt button,.sxat button{flex:1;min-height:38px;padding:0 8px;font-size:14px}
+.help-note{display:none}body.s-cities .help-note{display:block;margin:0 0 4px;font-size:13px}
+.help{gap:4px;flex:1}.help button{flex:1;min-height:38px;padding:0 8px;font-size:14px}
+.hl-lab{font-weight:600;white-space:nowrap}
+body.s-cities .conts,body.s-cities .sethd span,body.s-regions .conts,body.s-regions .sethd span,body.s-features .conts,body.s-features .sethd span,body.s-ancient .conts,body.s-ancient .sethd span{display:none}
+#start{flex:1}
+#start,#pstart{background:#d63c3c;border-color:#d63c3c;color:#fff}
+#start:hover:not(:disabled),#pstart:hover{background:#b92f2f;border-color:#b92f2f}
+#start:disabled{background:var(--off);border-color:var(--off);color:var(--mute)}
+.trow{margin-top:12px;font-weight:600}
+.nrow{margin-top:12px;font-weight:600;display:flex;align-items:center;gap:10px}.nrow label{flex:none}
+.nrow input{flex:1;min-width:0;height:44px;font-size:16px;border:1px solid var(--edge);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.mxctl .nrow{margin:0}.mxctl .nrow label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.mxctl .nrow{flex:1 1 auto;min-width:0;justify-content:flex-end}.mxctl .nrow input{height:40px;width:250px;flex:0 1 250px;min-width:120px}
+@media(min-width:1180px){.mxhd{flex-wrap:nowrap}.mixsum{flex:none}.mxctl{flex:1 1 auto;min-width:0;flex-wrap:nowrap}.mxctl>*{flex:none}.mxctl>.nrow{flex:1 1 auto}#mxtog{flex:none;white-space:nowrap}}
+.trow select,.trow input{height:44px;font-size:16px;border:1px solid var(--edge);border-radius:10px;padding:0 10px;background:var(--bg)}
+.trow input{width:80px}
+.trow [hidden]{display:none}
+@media(max-width:760px){.setup{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "b"}}
+</style>
+<aside class="wrap setup" id="setup">
+  <div class="b-set">
+    <div class="sethd"><h2 class="tonly">Set up the quiz</h2><h2 class="sxonly">Explore</h2><span><button class="link" id="all">Whole world</button><button class="link" id="none">Clear all</button></span></div>
+    <div class="panel">
+      <p class="note sxnote">Choose what to look at with the buttons at the top. Hover over or tap any place on the map to see its name.</p>
+      <div class="conts" id="conts"></div>
+      <div class="kcrow kc-row"><label for="kc">Country:</label><select id="kc"></select></div>
+      <div class="kcrow help-row"><span class="hl-lab">Map Help:</span><div class="seg help" role="group" aria-label="Map help"><button data-help="normal" aria-pressed="true" title="County and province borders">Normal</button><button data-help="hard" aria-pressed="false" title="Dots only">Hard</button></div></div>
+      <p class="note help-note">Normal shows region borders. Hard shows only the dots.</p>
+      <div class="kcrow fs-row"><label for="fs">Where:</label><select id="fs"></select></div>
+      <div class="kcrow sxall-row"><span class="hl-lab">Show All:</span><div class="seg sxat" role="group" aria-label="Show all features"><button data-sxall="0" aria-pressed="true">Off</button><button data-sxall="1" aria-pressed="false">On</button></div></div>
+      <p class="note sxall-note">Off shows the best-known features. On shows every mountain, river, lake and desert here: zoom in to see the small ones.</p>
+      <div class="kcrow era-row"><label for="era">Period:</label><select id="era"></select></div>
+      <div class="kcrow mb-row"><span class="hl-lab">Modern Borders:</span><div class="seg mbt" role="group" aria-label="Modern borders"><button data-mb="0" aria-pressed="true">Off</button><button data-mb="1" aria-pressed="false">On</button></div></div>
+      <p class="note mb-note">Shows today’s country borders and names in red. In Explore, tap an ancient place to see which countries it covers today.</p>
+      <div class="row nrow"><label for="qname">Quiz Name:</label><input id="qname" maxlength="40" placeholder="Optional" autocomplete="off" spellcheck="false"></div>
+      <div class="row trow"><label for="tlim"><svg class="clk" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 3h6"/></svg><span class="tl">Time Limit:</span></label><select id="tlim"><option value="0">No limit</option><option value="60">1 min</option><option value="120">2 min</option><option value="180">3 min</option><option value="300">5 min</option><option value="600">10 min</option><option value="900">15 min</option><option value="custom">Custom…</option></select><span id="tcwrap" hidden><input id="tcus" type="number" min="0.5" max="120" step="0.5" value="4" aria-label="Custom time limit in minutes"> min</span></div>
+      <div class="row"><button class="pri" id="start">Start quiz<span class="sw"> with <span id="selN">0 countries</span></span></button></div>
+      <p class="note">Tick a continent to add it, then untick any countries you don’t want.</p>
+    </div>
+  </div>
+  <div class="b-pick">
+    <h2 id="pickh">Pick countries</h2>
+    <div class="panel">
+      <input class="find" id="search" type="search" placeholder="Search the ticked continents" aria-label="Search countries">
+      <div class="list" id="list"></div>
+    </div>
+  </div>
+</aside>
+<section class="sharebar" aria-label="Share with students">
+  <div class="sh-main">
+    <h2>Code for students</h2>
+    <output class="mycode" id="mycode" aria-live="polite" title="This quiz's code"></output>
+    <button class="pri" id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copy code</button>
+    <a class="btn stlink" href="./" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Open student page</a>
+  </div>
+  <details class="sh-test" id="shtest">
+    <summary>Try a code</summary>
+    <div class="sh-pop"><label for="code">Paste a code to try it here</label><div class="sh-row"><input class="code" id="code" placeholder="Paste a code" spellcheck="false" autocomplete="off"><button class="pri" id="loadcode">Use code</button></div></div>
+  </details>
+  <div class="pop" id="codemsg" role="status" hidden></div>
+</section>
+</div>
+
+<style>
+/* one-screen layout for laptops and desktops: setup sidebar left, map fills the rest */
+@media (min-width:1000px) and (min-height:560px){
+html,body{height:100%}
+body{display:flex;flex-direction:column;overflow:hidden}
+.top{max-width:none;padding:12px 20px;margin:0;flex:none;border-bottom:1px solid var(--edge)}
+.top h1{font-size:30px}
+.top p{font-size:15px;margin-top:2px}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:clamp(340px,27vw,420px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"side map" "side share"}
+.sharebar{grid-area:share;max-width:none;margin:0;padding:10px 16px;border-top:1px solid var(--edge)}
+.sharebar .code,.sharebar button{height:40px;min-height:40px}
+
+.mapcol{grid-area:map;display:flex;flex-direction:column;min-height:0;position:relative}
+.stage{flex:1;display:flex;flex-direction:column;min-height:0}
+.fig{flex:1;height:auto;min-height:0}
+.bar{left:16px;right:16px}
+.zoom{right:16px}
+.key{max-width:none;margin:0;padding:8px 16px;font-size:13px;flex:none}
+.setup{grid-area:side;grid-row:1/3;display:flex;flex-direction:column;gap:14px;max-width:none;margin:0;padding:14px 16px;border-top:0;border-right:1px solid var(--edge);overflow:auto;min-height:0}
+.setup h2{font-size:19px;margin-bottom:6px}
+.setup .panel{padding:12px}
+.conts{gap:6px}
+.trow{margin-top:10px}
+.trow select,.trow input{height:40px}
+.ct{min-height:40px;font-size:14px;padding:0 10px;gap:8px}
+.ct .nm{white-space:nowrap;gap:6px}
+.ct small{font-size:12.5px}
+.setup .row{margin-top:10px}
+.setup .row button{min-height:40px;padding:0 12px}
+.b-set .note{display:none}
+.b-pick{flex:1 0 300px;display:flex;flex-direction:column;min-height:300px}
+.b-pick .panel{flex:1;display:flex;flex-direction:column;min-height:0}
+.list{max-height:none;flex:1;min-height:0}
+.items label{min-height:28px;font-size:13.5px}
+body.s-mixed .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(220px,1fr) auto;grid-template-areas:"mix" "map" "share";overflow:auto}
+body.s-mixed .mixb{grid-area:mix;padding:10px 16px}
+body.s-mixed.mx-open .cols{height:clamp(420px,100vh - 200px,900px)}
+body.s-mixed.mx-open .app{grid-template-rows:auto 72vh auto}
+body.s-mixed.mx-open .stage{min-height:0}
+body.s-mixed .mixl{max-height:none}
+.code{height:40px}
+}
+</style>
+
+
+
+<script src="d3.min.js"></script>
+<script>
+const STUDENT=!!window.TAM_STUDENT;/* the student page is this same file with TAM_STUDENT set: code entry and play only */
+
+{
+const $=s=>document.querySelector(s);
+const REG=[['africa','Africa'],['asia','Asia'],['europe','Europe'],['namerica','North & Central America'],['samerica','South America'],['oceania','Oceania']];
+const ERAS=[['bc3000','3000 BC'],['bc2000','2000 BC'],['bc1000','1000 BC'],['bc500','500 BC'],['bc323','323 BC'],['bc200','200 BC'],['bc1','1 BC'],['200','AD 200'],['400','AD 400']];
+const LS='wmq1';
+let C=[],byC={},order=[],sel=new Set(),mode='find',subj='countries',lastModern='countries',k=1,zoom,svg,g;
+let CAP={};
+let K=null,kc='',byK={},ksel=new Set();
+let F=null,fscope='W',byF={},fsel=new Set();
+let RG={},byR={},rsel=new Set(),rselC='';
+let mC=new Set(),mK=new Set(),mF=new Set(),mtab='c',mixOpen=true,KI={},CAPK={},FI={},admSet=new Set();
+const AC={};let era='bc500',byA={},asel=new Set();
+let hlId=null;
+const ADM={};let admFor='',help='normal',mb=false;
+const TN={river:'river',lake:'lake',peak:'mountain',range:'mountain range',desert:'desert'};
+const TORD=['peak','range','river','lake','desert'];const TLAB={peak:'Mountains',range:'Mountain ranges',river:'Rivers',lake:'Lakes',desert:'Deserts'};
+const GEN=/\b(mount|mt|gora|cerro|pico|monte|mont|volcan|volcano|lake|lac|lago|river|rio|desert|mountains|mountain|range|sierra|cordillera|the)\b\.?/gi;
+const AGEN=/\b(empire|kingdom|kingdoms|of|the|civilization|civilisation|states|state|city-states|republic)\b/gi;
+let Q=null,timer=null,SX=false,SXALL=false;const sxWant={};
+const store=STUDENT?{get(){return {}},set(){}}:{get(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}},set(v){try{localStorage.setItem(LS,JSON.stringify(v))}catch(e){}}};
+const save=()=>store.set(Object.assign(store.get(),{help,mb,sel:[...sel],mode,subj,lastModern,kc,ksel:[...ksel],kv:4,fscope,fsel:[...fsel],fv:3,mC:[...mC],mK:[...mK],mF:[...mF],mv:1,mtab,mixOpen,rsel:[...rsel],rc:rselC,rv:1,era,asel:[...asel],av:1}));
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\bst\.?\b/g,'saint').replace(/&/g,'and').replace(/^the /,'').replace(/[^a-z]/g,'');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const TC=t=>t.replace(/(^|\s)([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+const isReg=sc=>REG.some(([r])=>r===sc);
+const regName=r=>(REG.find(([x])=>x===r)||[0,''])[1];
+const eraName=e=>(ERAS.find(([x])=>x===e)||[0,e])[1];
+/* one place that says how each subject behaves */
+const ATTR={countries:'c',capitals:'p',cities:'k',features:'f',ancient:'a',mixed:'x',regions:'r'};
+/* mixed quiz: ids are CCA3 for countries, 'k…' for cities, 'f…' for features */
+const kindOf=id=>id[0]==='k'?'k':id[0]==='f'?'f':'c';
+function mixIT(id){const t=kindOf(id);if(t==='k'){const x=KI[id];return x?{id,n:x.n,a:x.a,dot:x.p,c:x.c,kind:'k',f:[x.p[0]-1,x.p[1]-1,x.p[0]+1,x.p[1]+1]}:null}
+  if(t==='f'){const x=FI[id];return x?{id,n:x.n,a:x.a,t:x.t,kind:'f',f:x.b,dot:x.p,cs:x.cs}:null}const c=byC[id];return c?{id,n:c.n,a:c.a,kind:'c',f:c.f,dot:c.dot}:null}
+const KN={c:'country',k:'city',f:'feature'};
+const kindNoun=it=>it.kind==='f'?TN[it.t]:KN[it.kind];
+function IT(id){switch(subj){case 'capitals':return byP(id);case 'cities':return byK[id];case 'regions':return byR[id];case 'features':return byF[id];case 'ancient':return byA[id];case 'mixed':return mixIT(id);default:return byC[id]}}
+function byP(id){const c=id.slice(1),cp=CAP[c];return cp&&byC[c]?{id,n:cp.n,a:cp.a,c,dot:cp.p,f:byC[c].f}:null}
+function pool(){switch(subj){case 'capitals':return [...sel].filter(c=>CAP[c]).map(c=>'P'+c);case 'cities':return [...ksel];case 'regions':return [...rsel];case 'features':return [...fsel];case 'ancient':return [...asel];case 'mixed':return [...mC,...mK,...mF];default:return [...sel]}}
+function noun(n){const one=n===1;switch(subj){case 'regions':return RG[kc]?RG[kc].t[one?0:1]:(one?'region':'regions');case 'capitals':return one?'capital':'capitals';case 'cities':return one?'city':'cities';case 'features':return one?'feature':'features';case 'ancient':case 'mixed':return one?'place':'places';default:return one?'country':'countries'}}
+
+function rows(id){const it=IT(id);if(!it)return [];switch(subj){
+  case 'countries':return [['Country',it.n]].concat(CAP[id]?[['Capital',CAP[id].n]]:[]);
+  case 'capitals':return [['Capital',it.n],['Country',byC[it.c].n]];
+  case 'cities':return [['City',it.n],['Country',byC[kc].n]];
+  case 'features':return [[TC(TN[it.t]),it.n]].concat(byC[fscope]?[['Country',byC[fscope].n]]:[]);
+  case 'regions':return [[TC(noun(1)),it.n],['Country',byC[kc].n]];
+  case 'mixed':{if(it.kind==='c')return [['Country',it.n]].concat(CAP[id]?[['Capital',CAP[id].n]]:[]);if(it.kind==='k')return [['City',it.n],['Country',byC[it.c].n]];
+    const cs=(it.cs||[]).filter(c=>byC[c]).map(c=>byC[c].n);return [[TC(TN[it.t]),it.n]].concat(cs.length?[[cs.length>1?'Countries':'Country',cs.slice(0,4).join(', ')+(cs.length>4?'…':'')]]:[])}
+  case 'ancient':{const L=(it.mc||[]).filter(c=>byC[c]).map(c=>byC[c].n);return [['Place',it.n],['Period',eraName(era)]].concat(L.length?[['Today',L.join(', ')]]:[])}}return [['Name',it.n]]}
+async function fetchJSON(url,label){
+  const r=await fetch(url);if(!r.ok)throw 0;const tot=+r.headers.get('Content-Length')||0;const rd=r.body.getReader();let got=0,parts=[];
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(label)label(Math.round(got/1024)+' KB'+(tot?' of '+Math.round(tot/1024)+' KB':''))}
+  const buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+async function loadRegions(c){if(!c||RG[c]!==undefined)return RG[c];setPrompt('<span class="lab">Loading Map…</span>');try{RG[c]=await fetchJSON('regions/'+c+'.json?v=7')}catch(e){RG[c]=null}return RG[c]}
+async function loadFeatures(){if(F)return F;setPrompt('<span class="lab">Loading Geographic Features…</span>');F=await fetchJSON('features.json?v=13');F.forEach(i=>FI[i.id]=i);return F}
+async function loadCities(){if(K)return K;setPrompt('<span class="lab">Loading Cities…</span>');K=await fetchJSON('cities.json?v=6');
+  const nm=t=>norm(String(t));for(const c of Object.keys(K)){const cp=CAP[c];let best=null,bd=.2;for(const x of K[c]){KI['k'+x.k]={n:x.n,a:x.a,p:x.p,c,r:x.r};
+    if(cp){/* the capital's own name first, then its other accepted names, then the nearest city */const pri=nm(cp.n)===nm(x.n)||(x.a||[]).map(nm).includes(nm(cp.n)),hit=pri||(cp.a||[]).map(nm).includes(nm(x.n));const d=pri?-1:hit?0:Math.hypot(x.p[0]-cp.p[0],x.p[1]-cp.p[1]);if(d<bd){bd=d;best='k'+x.k}}}if(best)CAPK[c]=best}return K}
+async function loadAdmin(c){if(ADM[c])return ADM[c];ADM[c]=await fetchJSON('admin/'+c+'.json?v=5');return ADM[c]}
+async function loadEra(e){if(AC[e])return AC[e];setPrompt('<span class="lab">Loading The Ancient World…</span>');AC[e]=await fetchJSON('ancient/'+e+'.json?v=4');return AC[e]}
+
+function draw(D){
+  svg=d3.select('#map');g=d3.select('#world');
+  g.html('<path class="sea" d="'+D.outline+'" style="fill:var(--sea)"/>'+D.other.map(o=>'<path class="o" data-r="'+esc(o.r)+'"'+(o.n?' data-on="'+esc(o.n)+'"':'')+' d="'+o.d+'"/>').join('')+
+    C.filter(c=>c.d).map(c=>'<path class="c" data-c="'+esc(c.c)+'" d="'+c.d+'"/>').join('')+
+    C.filter(c=>c.dot).map(c=>'<circle class="dot" data-c="'+esc(c.c)+'" cx="'+c.dot[0]+'" cy="'+c.dot[1]+'" r="3"/>').join('')+'<g id="adm"></g><g id="regs"></g><g id="anc"></g><g id="modb">'+C.filter(c=>c.d).map(c=>'<path class="mb" data-mb="'+esc(c.c)+'" d="'+c.d+'"/>').join('')+'</g><g id="mlabs">'+C.filter(c=>c.lp||c.dot).sort((a,b)=>(b.ar||0)-(a.ar||0)).map(c=>{const p=c.lp||c.dot;return '<text data-ml="'+esc(c.c)+'" x="'+p[0]+'" y="'+p[1]+'" text-anchor="middle" dominant-baseline="middle">'+esc(c.n)+'</text>'}).join('')+'</g><g id="feats"></g><g id="caps"></g><g id="cities"></g><g id="labs"></g>');
+  zoom=d3.zoom().scaleExtent([1,80]).translateExtent([[-50,-50],[1050,550]]).on('zoom',e=>{g.attr('transform',e.transform);k=e.transform.k;dotR();clearTimeout(labT);labT=setTimeout(layoutLabels,90)});
+  const wide=matchMedia('(min-width:1000px) and (min-height:560px)');
+  zoom.filter(e=>(!e.ctrlKey||e.type==='wheel')&&!e.button&&(e.type!=='wheel'||wide.matches||e.ctrlKey||e.metaKey));
+  svg.call(zoom).on('dblclick.zoom',null);
+  /* double-click the sea (or a grey territory) to zoom in there; a double click on a place stays an answer */
+  svg.on('dblclick',e=>{if(matchMedia('(hover:none)').matches)return;const t=e.target;if(!(t===svg.node()||t.classList.contains('sea')||t.closest('.o')))return;e.preventDefault();const p=d3.pointer(e,svg.node());svg.transition().duration(300).call(zoom.scaleBy,1.8,p)});
+  $('#zin').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1.8);
+  $('#zout').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.8);
+  $('#zreset').onclick=()=>goHome(350);
+  $('#load').remove();
+  let rT,lastW=0,lastH=0;const fro=new ResizeObserver(()=>{const f=$('#fig');if(Math.abs(f.clientWidth-lastW)<4&&Math.abs(f.clientHeight-lastH)<4)return;lastW=f.clientWidth;lastH=f.clientHeight;clearTimeout(rT);rT=setTimeout(()=>{if(!(Q&&Q.busy)&&!(mode==='name'&&Q&&Q.cur&&(subj==='countries'||subj==='capitals'||subj==='mixed'||subj==='regions')))goHome(300)},200)});fro.observe($('#fig'));
+  const map=$('#map'),sk='[data-r],[data-c],[data-p],[data-k],[data-f],[data-a]';
+  const own=t=>subj==='mixed'?(t.dataset.k||t.dataset.f||t.dataset.c):subj==='capitals'?(t.dataset.p||(t.dataset.c&&CAP[t.dataset.c]?'P'+t.dataset.c:undefined)):t.dataset[ATTR[subj]];
+  /* in a mixed quiz a click can land on a lake, a city dot and a country at once: pick what the question asks for */
+  const mixPick=e=>{const ids=[];for(const el of document.elementsFromPoint(e.clientX,e.clientY)){if(!el.dataset)continue;const id=el.dataset.k||el.dataset.f||el.dataset.c;if(id&&!ids.includes(id))ids.push(id)}
+    const live=Q&&Q.cur&&!Q.end&&mode==='find';if(!live)return {id:ids[0]};const inQ=Q.all||new Set(Q.ids);for(let i=ids.length-1;i>=0;i--)if(!inQ.has(ids[i]))ids.splice(i,1);const want=kindOf(Q.cur);if(ids.includes(Q.cur))return {id:Q.cur};
+    if(want==='k'){const nk=nearCity(e);if(nk)return {id:nk}}const same=ids.find(i=>kindOf(i)===want);if(same)return {id:same};return {id:ids[0],only:true}};
+  map.addEventListener('click',e=>{const ot=e.target.closest('.o[data-on]');if(ot){tip(ot.dataset.on,e);return}const t=e.target.closest(sk)||e.target.closest('#map');if(!t)return;if(!t.dataset){return}
+    if(subj==='mixed'){const r=mixPick(e);if(!r.id)return;if(r.only){const it=IT(r.id);if(it)tip([[TC(kindNoun(it)),it.n]],e);return}pick(r.id,e);return}
+    /* overlapping city dots: the click goes to the dot nearest the pointer, the one shown in red */
+    if(subj==='cities'){const nk=nearCity(e);if(nk){pick(nk,e);return}}
+    if(own(t))pick(own(t),e);else if(mode==='explore'){if(t.dataset.c&&subj!=='ancient')tip([['Country',byC[t.dataset.c].n]],e)}});
+  map.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;/* territories that are not countries: name only, in every mode */const ot=e.target.closest('.o[data-on]');if(ot){markNear(null);tip(ot.dataset.on,e);onTer=true;return}if(onTer){onTer=false;hideTip()}const nd=(subj==='cities'||subj==='mixed'||subj==='capitals')?nearDot(e):null;markNear(nd);
+    if(mode!=='explore')return;if(nd){const id=nd.dataset.k||nd.dataset.p;if(IT(id)){tip(rows(id).filter(r=>r[0]!=='Today'),e);return}}const t=e.target.closest(sk);if(!t)return hideTip();
+    if(subj==='ancient'){const a=own(t)?byA[own(t)]:null;const under=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.dataset&&x.dataset.c);const today=under&&byC[under.dataset.c]?byC[under.dataset.c].n:'';
+      if(a)tip([['Place',a.n]].concat(mb&&today?[['Today',today]]:[]),e);else if(mb&&today)tip([['Today',today]],e);else hideTip();return}
+    if(own(t))tip(rows(own(t)).filter(r=>r[0]!=='Today'),e);else if(t.dataset.c)tip([['Country',byC[t.dataset.c].n]],e);else hideTip()});
+  map.addEventListener('pointerleave',()=>{hideTip();markNear(null)});
+}
+function ppu(){const f=$('#fig'),ar=f.clientWidth/Math.max(1,f.clientHeight);return f.clientWidth/(ar>2?500*ar:1000)}
+/* nearest visible dot within 16px of the pointer: city dots, and capital dots in Explore */
+function nearDot(e){if(!svg)return null;const pt=d3.pointer(e,svg.node()),T=d3.zoomTransform(svg.node()),[mx,my]=T.invert(pt);const lim=16/(k*ppu());let best=null,bd=lim;
+  for(const el of document.querySelectorAll('#cities .kdot.in, #caps .cp.in')){if(el.getAttribute('display')==='none'||!el.getClientRects().length)continue;const d=Math.hypot(+el.getAttribute('cx')-mx,+el.getAttribute('cy')-my);if(d<bd){bd=d;best=el}}return best}
+function nearCity(e){const el=nearDot(e);return el&&el.dataset.k||null}
+let nearEl=null,onTer=false;function markNear(el){if(nearEl===el)return;if(nearEl)nearEl.classList.remove('near');nearEl=el;if(el)el.classList.add('near')}
+let labT;
+function layoutLabels(){const L=[...document.querySelectorAll('#labs text, #adm text, #mlabs text')];if(!L.length)return;const kept=[];
+  for(const t of L){t.style.display='';const r=t.getBoundingClientRect();if(!r.width){continue}
+    if(kept.some(q=>r.left<q.right+2&&r.right>q.left-2&&r.top<q.bottom&&r.bottom>q.top))t.style.display='none';else kept.push(r)}}
+/* dots keep the same size on screen at every zoom (r is in map units: pixels × u) */
+function dotR(){const u=1/(k*ppu());const r=4*u;g.selectAll('#adm text').attr('font-size',12*u).attr('stroke-width',3*u);g.selectAll('#mlabs text').attr('font-size',11.5*u).attr('stroke-width',3*u);g.selectAll('#labs text').attr('font-size',13*u).attr('stroke-width',3*u).attr('dx',r*1.4).attr('dy',r*.5);g.selectAll('.dot').attr('r',5.5*u);g.selectAll('.rdot').attr('r',5*u).attr('display',function(){const it=byR[this.dataset.r];if(!it)return null;const b=it.f;return Math.max(b[2]-b[0],b[3]-b[1])/u>22?'none':null});/* dot only while the area is too small to click */g.selectAll('.kdot').attr('r',5*u);g.selectAll('.cp').attr('r',5*u);
+  g.selectAll('[data-cls=pk]').attr('transform',function(){return 'translate('+this.dataset.x+','+this.dataset.y+') scale('+(5*u)+')'})}
+let tipT;
+function tip(text,e){const f=$('#fig').getBoundingClientRect(),t=$('#tip');if(Array.isArray(text))t.innerHTML=text.map(([k,v])=>'<span class="tr">'+esc(k)+': <b>'+esc(v)+'</b></span>').join('');else t.textContent=text;t.style.left=(e.clientX-f.left)+'px';t.style.top=(e.clientY-f.top)+'px';t.classList.add('on');clearTimeout(tipT);if(e.pointerType!=='mouse')tipT=setTimeout(hideTip,2200)}
+function hideTip(){$('#tip').classList.remove('on')}
+const els=id=>document.querySelectorAll(subj==='mixed'?'#world [data-'+kindOf(id)+'="'+id+'"]':subj==='capitals'?'#world [data-p="'+id+'"],#world [data-c="'+id.slice(1)+'"]':'#world [data-'+ATTR[subj]+'="'+id+'"]');
+const cname=id=>subj==='capitals'&&IT(id)?byC[IT(id).c].n:(IT(id)||{}).n;
+
+/* ---------- layers ---------- */
+function mixCityCountries(){const cs=new Set([...mK].map(id=>KI[id]&&KI[id].c).filter(Boolean));if(mixOpen&&byC[kc])cs.add(kc);return [...cs]}
+/* mixed: only the cities in the quiz, plus (while the lists are open) the country being browsed in the Cities column */
+function mixCities(){if(!K)return [];const out=[...mK].filter(id=>KI[id]).map(id=>({k:id.slice(1),n:KI[id].n,a:KI[id].a,p:KI[id].p}));
+  if(mixOpen&&byC[kc])for(const c of K[kc])if(!mK.has('k'+c.k))out.push(c);return out}
+function drawCities(){const L=subj==='cities'&&K&&kc?K[kc]:subj==='mixed'?mixCities():[];byK={};
+  for(const c of L)byK['k'+c.k]={id:'k'+c.k,n:c.n,a:c.a,dot:c.p,f:[c.p[0]-1,c.p[1]-1,c.p[0]+1,c.p[1]+1]};
+  $('#cities').innerHTML=L.map(c=>'<circle class="kdot" data-k="k'+c.k+'" cx="'+c.p[0]+'" cy="'+c.p[1]+'" r="1"/>').join('');if(svg)dotR()}
+const baseName=t=>norm(String(t).replace(/\b(city|county|prefecture|province|region|municipality|special|district|governorate|state|oblast|department|shi|si)\b/gi,' ').replace(/-(shi|si|gun)$/i,''));
+function admTarget(){return subj==='cities'&&kc?kc:subj==='features'&&byC[fscope]?fscope:''}
+/* mixed: county/province borders only where they help (several cities in one country, or few countries) */
+function mixAdm(){const n={};[...mK].forEach(id=>{const c=KI[id]&&KI[id].c;if(c)n[c]=(n[c]||0)+1});let cs=Object.keys(n);if(cs.length>6)cs=cs.filter(c=>n[c]>1);if(mixOpen&&byC[kc]&&!cs.includes(kc))cs.push(kc);if(mixOpen&&byC[fscope]&&!cs.includes(fscope))cs.push(fscope);return cs}
+async function drawMixAdmin(){const cs=mixAdm();const key=cs.slice().sort().join();if(!cs.length){admSet=new Set();$('#adm').innerHTML='';paint();return}
+  try{await Promise.all(cs.map(loadAdmin))}catch(e){}if(subj!=='mixed'||mixAdm().slice().sort().join()!==key)return;admSet=new Set(cs.filter(c=>ADM[c]));
+  $('#adm').innerHTML=[...admSet].map(c=>{const A=ADM[c];return '<path class="admf" d="'+A.f+'"/><path class="admb" d="'+A.b+'"/><path class="admo" d="'+A.o+'"/>'+A.l.map(l=>'<text x="'+l[0]+'" y="'+l[1]+'" text-anchor="middle" dominant-baseline="middle">'+esc(l[2].replace(/ (Prefecture|Province|Governorate|Oblast|Region|Department|District|Municipality|Voivodeship|Autonomous Region)$/,''))+'</text>').join('')}).join('');
+  paint();dotR();layoutLabels()}
+async function drawAdmin(){if(subj==='mixed')return drawMixAdmin();admSet=new Set();const c=admTarget();admFor='';if(!c){$('#adm').innerHTML='';return}
+  try{await loadAdmin(c)}catch(e){$('#adm').innerHTML='';return}if(admTarget()!==c)return;const A=ADM[c],hard=subj==='cities'&&help==='hard';admFor=c;
+  $('#adm').innerHTML='<path class="admf" d="'+A.f+'"/>'+(hard?'':'<path class="admb" d="'+A.b+'"/>')+'<path class="admo" d="'+A.o+'"/>'+(hard?'':A.l.map(l=>'<text data-nb="'+esc(baseName(l[2]))+'" x="'+l[0]+'" y="'+l[1]+'" text-anchor="middle" dominant-baseline="middle">'+esc(l[2].replace(/ (Prefecture|Province|Governorate|Oblast|Region|Department|District|Municipality|Voivodeship|Autonomous Region)$/,''))+'</text>').join(''));
+  paint();dotR();layoutLabels()}
+function drawLabels(){const on=false;/* no city names written on the map: hover or tap shows them */
+  $('#labs').innerHTML=on?Object.values(byK).filter(c=>subj==='mixed'?mK.has(c.id):ksel.has(c.id)||mode==='explore').map(c=>'<text data-lk="'+c.id+'" x="'+c.dot[0]+'" y="'+c.dot[1]+'">'+esc(c.n)+'</text>').join(''):'';
+  if(svg){dotR();layoutLabels()}}
+/* states & provinces of one country; tiny ones also get a dot so they can be clicked */
+function drawRegions(){const R=subj==='regions'&&RG[kc]?RG[kc].r:[];byR={};let h='',dots='';
+  R.forEach((r,i)=>{const id='r'+i;byR[id]={id,n:r.n,a:r.a,f:r.b,dot:r.lp};h+='<path class="rg" data-r="'+id+'" d="'+r.d+'"/>';if(Math.max(r.b[2]-r.b[0],r.b[3]-r.b[1])<1.2)dots+='<circle class="rdot" data-r="'+id+'" cx="'+r.lp[0]+'" cy="'+r.lp[1]+'" r="1"/>'});
+  $('#regs').innerHTML=h+dots;if(svg)dotR()}
+function drawCaps(){$('#caps').innerHTML=subj==='capitals'?C.filter(c=>CAP[c.c]).map(c=>'<circle class="cp" data-p="P'+esc(c.c)+'" cx="'+CAP[c.c].p[0]+'" cy="'+CAP[c.c].p[1]+'" r="1"/>').join(''):'';if(svg)dotR()}
+function scopeItems(sc){if(!F)return [];const inSc=sc==='W'?()=>true:isReg(sc)?(it=>(it.rg||it.cs.map(c=>byC[c]&&byC[c].r)).includes(sc)):(it=>it.cs.includes(sc));
+  return F.filter(inSc).sort((a,b)=>TORD.indexOf(a.t)-TORD.indexOf(b.t)||a.n.localeCompare(b.n))}
+function defaultSel(sc){const L=scopeItems(sc);const big=sc==='W'||isReg(sc);
+  const Qt=big?{peak:10,range:8,river:10,lake:7,desert:5}:{peak:8,range:6,river:8,lake:5,desert:4};const out=new Set();
+  for(const t of TORD){const it=L.filter(i=>i.t===t).sort((a,b)=>(a.fm||999)-(b.fm||999)||b.w-a.w);it.slice(0,Qt[t]).forEach(i=>out.add(i.id))}return out}
+/* mixed: only the features in the quiz are drawn */
+function mixFeatList(){if(!F)return [];return [...mF].map(id=>FI[id]).filter(Boolean)}
+/* only the features ticked for the quiz are drawn */
+function drawFeatures(){const L=subj==='features'?scopeItems(fscope).filter(i=>fsel.has(i.id)):subj==='mixed'?mixFeatList():[];byF={};for(const i of L)byF[i.id]={id:i.id,n:i.n,a:i.a,t:i.t,f:i.b,dot:i.p};
+  const by=t=>L.filter(i=>i.t===t);const at=(i,cls)=>' data-f="'+i.id+'" data-cls="'+cls+'"';
+  $('#feats').innerHTML=by('desert').map(i=>'<path'+at(i,'fd')+' d="'+i.d+'"/>').join('')+by('range').map(i=>'<path'+at(i,'fg')+' d="'+i.d+'"/>').join('')+
+    by('river').map(i=>'<path'+at(i,'rv')+' d="'+i.d+'"/><path'+at(i,'rvh')+' d="'+i.d+'"/>').join('')+by('lake').map(i=>'<path'+at(i,'fl')+' d="'+i.d+'"/>'+((i.b[2]-i.b[0])*(i.b[3]-i.b[1])<.5?'<path'+at(i,'flh')+' d="'+i.d+'"/>':'')).join('')+
+    by('peak').map(i=>'<path'+at(i,'pk')+' data-x="'+i.p[0]+'" data-y="'+i.p[1]+'" d="M0,-1.15L1,.6L-1,.6Z"/>').join('');if(svg)dotR()}
+const aItems=()=>AC[era]||[];
+const aQuiz=()=>aItems().filter(i=>i.q);
+function drawAncient(){const L=subj==='ancient'?aItems():[];byA={};for(const i of L)byA[i.id]={id:i.id,n:i.n,a:[i.n,i.n.replace(AGEN,' ').replace(/\s+/g,' ').trim()].concat(i.a||[]),q:i.q,r:i.r,f:i.b,mc:i.mc||[]};
+  $('#anc').innerHTML=L.slice().sort((a,b)=>b.w-a.w).map((i,n)=>'<path data-a="'+i.id+'" data-cls="ap h'+(n%8)+(i.q?'':' bg')+'" d="'+i.d+'"/>').join('')}
+const fsReg=()=>isReg(fscope);
+
+/* a student exploring sees every city of the country, and every feature of a single country */
+function sxAll(){if(subj==='cities'&&K&&K[kc])ksel=new Set(K[kc].map(c=>'k'+c.k));
+  if(subj==='features'&&F){const all=!!byC[fscope]||SXALL,key=fscope+'|'+all;const want=sxWant[key]||(sxWant[key]=new Set(all?scopeItems(fscope).map(i=>i.id):[...defaultSel(fscope)]));
+    if(want.size!==fsel.size||[...want].some(i=>!fsel.has(i))){fsel=new Set(want);sync.fk2=fscope+'|'+[...fsel].sort().join();drawFeatures()}}}
+function paint(){if(STUDENT&&SX)sxAll();
+  clearTimeout(myCode.t);myCode.t=setTimeout(myCode,60);
+  document.body.className=(STUDENT?'student ':'')+'s-'+subj+' m-'+mode+(mb?' mb-on':'')+(subj==='mixed'&&mixOpen?' mx-open':'')+(STUDENT&&$('#gate')&&!$('#gate').hidden?' gate-on':'')+(STUDENT&&SX?' sx':'')+(STUDENT&&SX&&subj==='features'&&!byC[fscope]?' fs-multi':'');
+  const setC=inC=>document.querySelectorAll('#world [data-c]').forEach(el=>el.setAttribute('class',(el.tagName==='circle'?'dot':'c')+(inC(el.dataset.c)?' in':'')+(el.dataset.c===admFor||admSet.has(el.dataset.c)||(subj==='regions'&&el.dataset.c===kc&&RG[kc])?' under':'')));
+  if(subj==='ancient'){document.querySelectorAll('#world .o').forEach(el=>el.classList.add('in'));setC(()=>false);
+    document.querySelectorAll('#world [data-a]').forEach(el=>el.setAttribute('class',el.dataset.cls+(asel.has(el.dataset.a)?' in':'')));}
+  else if(subj==='features'){const inC=c=>fscope==='W'||(fsReg()?byC[c].r===fscope:c===fscope);
+    document.querySelectorAll('#world .o').forEach(el=>el.classList.toggle('in',fscope==='W'||el.dataset.r===fscope));setC(inC);
+    document.querySelectorAll('#world [data-f]').forEach(el=>el.setAttribute('class',el.dataset.cls+(fsel.has(el.dataset.f)?' in':'')));}
+  else if(subj==='mixed'){const live=mode!=='explore';const ctx=new Set([...mK].map(id=>KI[id]&&KI[id].c).filter(Boolean));
+    document.querySelectorAll('#world .o').forEach(el=>el.classList.toggle('in',!live));setC(c=>!live||mC.has(c));
+    if(live)document.querySelectorAll('#world .c').forEach(el=>{if(!mC.has(el.dataset.c)&&ctx.has(el.dataset.c))el.classList.add('ctx')});
+    document.querySelectorAll('#world [data-k]').forEach(el=>el.setAttribute('class','kdot'+(mK.has(el.dataset.k)?' in':'')));
+    document.querySelectorAll('#world [data-f]').forEach(el=>el.setAttribute('class',el.dataset.cls+(mF.has(el.dataset.f)?' in':'')));}
+  else if(subj==='regions'){document.querySelectorAll('#world .o').forEach(el=>el.classList.remove('in'));setC(c=>c===kc);
+    document.querySelectorAll('#world [data-r]').forEach(el=>el.setAttribute('class',(el.tagName==='circle'?'rdot':'rg')+(rsel.has(el.dataset.r)?' in':'')));}
+  else if(subj==='cities'){document.querySelectorAll('#world .o').forEach(el=>el.classList.remove('in'));setC(c=>c===kc);
+    document.querySelectorAll('#world [data-k]').forEach(el=>el.setAttribute('class','kdot'+(ksel.has(el.dataset.k)?' in':'')));}
+  else{const regs=new Set(C.filter(c=>sel.has(c.c)).map(c=>c.r));document.querySelectorAll('#world .o').forEach(el=>el.classList.toggle('in',regs.has(el.dataset.r)));setC(c=>sel.has(c));
+    if(subj==='capitals')document.querySelectorAll('#world [data-p]').forEach(el=>el.setAttribute('class','cp'+(sel.has(el.dataset.p.slice(1))?' in':'')));}
+  if(Q)for(const [c,r] of Object.entries(Q.res))els(c).forEach(el=>el.classList.add('r'+r));
+  if(Q&&Q.cur&&mode==='name'){els(Q.cur).forEach(el=>el.classList.add('ask'))}
+  if(hlId&&mode==='explore')els(hlId).forEach(el=>el.classList.add('hl'));
+  const mh=new Set(subj==='ancient'&&hlId&&mode==='explore'&&byA[hlId]?byA[hlId].mc:[]);document.querySelectorAll('#modb .mb').forEach(p=>p.classList.toggle('mbh',mh.has(p.dataset.mb)));{const ml=document.getElementById('mlabs');if(ml){document.querySelectorAll('#mlabs text').forEach(t=>t.classList.toggle('mlh',mh.has(t.dataset.ml)));const only=mh.size>0&&!mb;if(ml.classList.contains('hl-only')!==only||mh.size){ml.classList.toggle('hl-only',only);requestAnimationFrame(layoutLabels)}}}
+  if(subj==='cities'){const bases=new Set((mode==='explore'?[]:(Q?Q.ids:pool())).map(id=>byK[id]?baseName(byK[id].n):'').filter(Boolean));document.querySelectorAll('#adm text').forEach(t=>t.classList.toggle('spoil',bases.has(t.dataset.nb)))}
+  document.querySelectorAll('#labs text').forEach(t=>t.classList.toggle('gone',!!(Q&&Q.cur&&t.dataset.lk===Q.cur)||!!(Q&&Q.res[t.dataset.lk]===undefined&&false)));}
+
+function homeT(list){
+  let ids=list||pool();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=f=>{if(!f)return;x0=Math.min(x0,f[0]);y0=Math.min(y0,f[1]);x1=Math.max(x1,f[2]);y1=Math.max(y1,f[3])};
+  const zone=subj==='cities'||subj==='features'||subj==='mixed'||subj==='regions';
+  if(subj==='mixed'){if(!ids.length)return d3.zoomIdentity;ids.forEach(id=>{const it=mixIT(id);if(!it)return;add(it.f);if(it.kind==='k'&&byC[it.c])add(byC[it.c].f)});if(x1-x0>700)return d3.zoomIdentity}
+  else if(subj==='features'){if(!ids.length)return d3.zoomIdentity;if(byC[fscope])add(byC[fscope].f);ids.forEach(id=>byF[id]&&add(byF[id].f));if(fscope==='W'&&x1-x0>700)return d3.zoomIdentity}
+  else if(subj==='regions'){if(!byC[kc])return d3.zoomIdentity;const L=(ids.length?ids:Object.keys(byR)).filter(id=>byR[id]);if(!L.length)add(byC[kc].f);
+    const med=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]};const mx=med(L.map(id=>byR[id].dot[0])),my=med(L.map(id=>byR[id].dot[1]));
+    const dist=id=>Math.hypot(byR[id].dot[0]-mx,byR[id].dot[1]-my);const md=med(L.map(dist));const lim=Math.max(6,md*4);
+    L.filter(id=>dist(id)<=lim).forEach(id=>add(byR[id].f))}
+  else if(subj==='cities'){if(!kc)return d3.zoomIdentity;add(byC[kc].f);ids.forEach(id=>byK[id]&&add(byK[id].f))}
+  else if(subj==='ancient'){if(!ids.length)return d3.zoomIdentity;ids.forEach(id=>byA[id]&&add(byA[id].f));if(x1-x0>700)return d3.zoomIdentity}
+  else{const cs=subj==='capitals'?ids.map(i=>i.slice(1)):ids;if(!cs.length||cs.length===C.length)return d3.zoomIdentity;cs.forEach(id=>byC[id]&&add(byC[id].f))}
+  const w=Math.max(x1-x0,zone?6:40),h=Math.max(y1-y0,zone?4:30);const fig=$('#fig'),ar=fig.clientWidth/Math.max(1,fig.clientHeight);
+  const vw=ar>2?500*ar:1000,vh=ar>2?500:1000/ar;const bar=document.querySelector('.bar');const padPx=bar&&getComputedStyle(bar).position==='absolute'?bar.offsetHeight+8:0;const padU=padPx*vh/Math.max(1,fig.clientHeight);
+  const s=Math.max(1,Math.min(zone?70:12,(zone?.88:.96)*Math.min(vw/w,(vh-padU)/h)));
+  return d3.zoomIdentity.translate(500,250+(s>1?padU/2:0)).scale(s).translate(-(x0+x1)/2,-(y0+y1)/2)}
+function goHome(ms){if(svg)svg.transition().duration(ms??600).call(zoom.transform,homeT(Q&&Q.ids))}
+function zoomTo(id){if(subj==='regions'){const it=byR[id];if(!it)return;const b=it.f,w=Math.max(b[2]-b[0],1.5),h=Math.max(b[3]-b[1],1);const s=Math.max(1.4,Math.min(60,.5*Math.min(1000/w,500/h)));
+    svg.transition().duration(500).call(zoom.transform,d3.zoomIdentity.translate(500,250).scale(s).translate(-(b[0]+b[2])/2,-(b[1]+b[3])/2));return}
+  if(subj==='mixed'){const it=mixIT(id);if(!it)return;let b=it.f;if(it.kind==='k'&&byC[it.c]){const cb=byC[it.c].f;b=[Math.min(cb[0],b[0]),Math.min(cb[1],b[1]),Math.max(cb[2],b[2]),Math.max(cb[3],b[3])]}
+    const w=Math.max(b[2]-b[0],it.kind==='c'?6:3),h=Math.max(b[3]-b[1],it.kind==='c'?4:2);const s=Math.max(1.4,Math.min(it.kind==='c'?10:40,.55*Math.min(1000/w,500/h)));
+    svg.transition().duration(500).call(zoom.transform,d3.zoomIdentity.translate(500,250).scale(s).translate(-(b[0]+b[2])/2,-(b[1]+b[3])/2));return}
+  if(subj!=='countries'&&subj!=='capitals')return;const c=subj==='capitals'?id.slice(1):id;const b=byC[c].f;const x=(b[0]+b[2])/2,y=(b[1]+b[3])/2,s=byC[c].dot?4:Math.min(10,Math.max(1.6,.35*1000/Math.max(b[2]-b[0],(b[3]-b[1])*2)));
+  svg.transition().duration(500).call(zoom.transform,d3.zoomIdentity.translate(500,250).scale(s).translate(-x,-y));}
+
+/* ---------- quiz ---------- */
+const ORD=['','first try','second try','third try'];
+function limitSec(){const v=$('#tlim').value;if(v==='custom'){const m=parseFloat($('#tcus').value);return m>0?Math.round(Math.min(m,120)*60):0}return +v||0}
+function startQuiz(list){
+  hlId=null;const ids=list||pool();if(!ids.length){Q=null;clearInterval(timer);setPrompt('<span class="lab">Pick At Least One '+TC(noun(1))+' To Start.</span>');paint();return}
+  Q={ids:[...ids],all:new Set([...pool(),...ids]),queue:shuffle([...ids]),total:ids.length,res:{},tries:0,cur:null,t0:Date.now(),first:0,busy:false,limit:limitSec(),sig:pool().join()};
+  $('#res').hidden=true;hideFb();clearInterval(timer);goHome();timer=setInterval(tick,250);tick();next();
+}
+function elapsed(){return Math.min(Q.limit||1e9,Math.floor(((Q.end||Date.now())-Q.t0)/1000))}
+function tick(){if(!Q)return;const e=elapsed();
+  $('#s-time').textContent=Q.limit?fmt(Math.max(0,Q.limit-e))+' left':fmt(e);
+  $('#s-time').parentElement.classList.toggle('low',!!Q.limit&&!Q.end&&Q.limit-e<=10);
+  if(Q.limit&&!Q.end&&e>=Q.limit)finish(true)}
+function stats(){const done=Object.keys(Q.res).length;$('#s-done').textContent=done;$('#s-tot').textContent=Q.total;$('#s-pct').textContent=Object.values(Q.res).filter(r=>r<4).length}
+let fbT;
+function showFb(ok,title,sub,ms){const f=$('#fb');f.className='fb on '+(ok?'ok':'bad');f.innerHTML='<b>'+esc(title)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'');clearTimeout(fbT);fbT=setTimeout(hideFb,ms||1800)}
+function hideFb(){$('#fb').className='fb'}
+function next(){
+  if(Q.end)return;
+  Q.tries=0;Q.busy=false;Q.cur=Q.queue.shift()||null;stats();
+  if(!Q.cur)return finish(false);
+  const it=IT(Q.cur),n=esc(it.n);let ask=n,where='',nameLab='Name The Flashing '+TC(noun(1))+':';
+  if(subj==='cities')where='<span class="lab">In '+esc(byC[kc].n)+'</span>';
+  else if(subj==='regions')where='<span class="lab">'+TC(noun(1))+' In '+esc(byC[kc].n)+'</span>';
+  else if(subj==='features'){where='<span class="lab">'+TC(TN[it.t])+(byC[fscope]?' In '+esc(byC[fscope].n):'')+'</span>';nameLab='Name The Flashing '+TC(TN[it.t])+':'}
+  else if(subj==='ancient')where='<span class="lab">'+eraName(era)+'</span>';
+  else if(subj==='mixed'){const kn=TC(kindNoun(it));where='<span class="lab">'+kn+(it.kind==='k'?' In '+esc(byC[it.c].n):'')+'</span>';nameLab='Name The Flashing '+kn+(it.kind==='k'?' <span class="lab">(In '+esc(byC[it.c].n)+')</span>':'')+':'}
+  let findLab='Click On:';
+  if(subj==='capitals'){findLab='Click On The Country Whose Capital Is:';nameLab='What Is The Capital Of <b class="qc">'+esc(byC[it.c].n)+'</b>?'}
+  if(mode==='find')setPrompt('<span class="lab">'+findLab+'</span><span class="q">'+ask+'</span>'+where);
+  else if(mode==='name'){setPrompt('<span class="lab">'+nameLab+'</span><form id="nf"><input id="ans" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Answer"><button class="pri">Check</button><button type="button" id="skip">Skip</button></form>');
+    $('#nf').onsubmit=e=>{e.preventDefault();answer($('#ans').value)};$('#skip').onclick=()=>{Q.tries=2;answer('',true)};zoomTo(Q.cur);setTimeout(()=>{try{$('#ans').focus({preventScroll:true})}catch(e){}},50)}
+  paint();
+}
+function mark(c,r){Q.res[c]=r;if(r===1)Q.first++;stats()}
+const left=t=>(3-t)+(3-t===1?' try left':' tries left');
+/* only places in the current quiz can be picked (Explore shows everything); a practice round keeps the whole quiz clickable, so a wrong click always uses a try */
+function inQuiz(c){if(mode==='explore')return true;if(Q&&Q.all)return Q.all.has(c);const L=Q&&Q.ids?Q.ids:pool();return L.includes(c)}
+function pick(c,e){
+  const it=IT(c);if(!it||!inQuiz(c))return;const n=it.n,cn=cname(c);
+  if(mode==='explore'||!Q||!Q.cur||Q.end){hlId=c;if(subj==='ancient'){if(!$('#tip').classList.contains('on'))tip([['Place',n]],e)}else tip(rows(c).filter(r=>r[0]!=='Today'),e);if(mode==='explore'){const R=rows(c);setPrompt('<span class="lab">Explore:</span><span class="q">'+esc(R[0][1])+'</span>'+R.slice(1).map(([k,v])=>'<span class="xone"><span class="lab">'+esc(k)+':</span> <b>'+esc(v)+'</b></span>').join(''))}paint();return}
+  if(mode!=='find'||Q.busy)return;
+  if(c===Q.cur){const t=Q.tries+1;mark(c,t);showFb(true,'Correct!',cn+', '+ORD[t],1200);next();return}
+  
+  Q.tries++;tip('That’s '+cn,e);els(c).forEach(el=>{el.classList.add('wrong');setTimeout(()=>el.classList.remove('wrong'),700)});
+  if(Q.tries>=3){Q.busy=true;const cur=Q.cur;mark(cur,4);els(cur).forEach(el=>el.classList.add('ask'));zoomTo(cur);showFb(false,'Out of tries','This is '+cname(cur),1800);setPrompt('<span class="lab">This Is:</span><span class="q">'+esc(cname(cur))+'</span>');
+    setTimeout(()=>{if(Q.end)return;if(subj==='countries'||subj==='capitals'||subj==='mixed'||subj==='regions')goHome(400);next()},1800)}
+  else showFb(false,'Not quite','That’s '+cn+(subj==='capitals'?' (capital: '+n+')':'')+'. '+left(Q.tries),1600);
+}
+function answer(v,skip){
+  if(!Q||!Q.cur||Q.busy||Q.end)return;const c=IT(Q.cur),a=norm(v);
+  if(!a&&!skip){const i=$('#ans');if(String(v).trim()){showFb(false,'Use English letters','Type the name as it is spelled in English',1600);if(i){i.select();i.focus()}return}if(i){i.value='';i.focus()}return}/* an empty answer, or one in another script, is not a guess */
+  const strip=subj==='features'||(subj==='mixed'&&c.kind==='f')?GEN:subj==='ancient'?AGEN:null;const g=x=>norm(x.replace(strip,' '));
+  const ok=a&&c.a.concat(c.n).some(x=>norm(x)===a||(strip&&g(v)&&g(x)===g(v)));
+  if(ok){const t=Q.tries+1;mark(Q.cur,t);Q.busy=true;els(Q.cur).forEach(el=>{el.classList.remove('ask');el.classList.add('r'+t)});showFb(true,'Correct!',c.n+', '+ORD[t],1200);setTimeout(()=>{if(!Q.end)next()},1100);return}
+  Q.tries++;
+  if(Q.tries>=3){Q.busy=true;mark(Q.cur,4);showFb(false,skip?'Skipped':'Out of tries','It’s '+c.n,1800);setPrompt('<span class="lab">It’s:</span><span class="q">'+esc(c.n)+'</span>');paint();setTimeout(()=>{if(!Q.end)next()},1800)}
+  else{showFb(false,'Not quite',left(Q.tries),1600);const i=$('#ans');i.value='';const core=(strip?c.n.replace(strip,' '):c.n).replace(/\s+/g,' ').trim()||c.n;/* 'Mount Everest' hints E, not M */i.placeholder=Q.tries===1?'Try again':'Hint: '+(core[0].toUpperCase()!==c.n[0].toUpperCase()?'the name includes a word starting with ':'starts with ')+core[0].toUpperCase();i.focus()}
+}
+function finish(timeUp){
+  if(Q.end)return;Q.end=Date.now();Q.cur=null;Q.busy=false;clearInterval(timer);tick();paint();hideFb();
+  const answered=Object.keys(Q.res).length,right=Object.values(Q.res).filter(r=>r<4).length;
+  const missed=Object.entries(Q.res).filter(([,r])=>r>1).map(([c])=>c);
+  const len=elapsed();
+  setPrompt('<span class="lab">'+(timeUp?'Time’s Up:':'Finished:')+'</span><span class="q">'+right+(mode==='name'?' Named':' Found')+'</span><button class="pri pstart" id="pagain">Play Again</button>'+(STUDENT?'<button class="pstart" id="pnew">New Code</button>':''));
+  $('#pagain').onclick=()=>{$('#res').hidden=true;startQuiz()};if(STUDENT)$('#pnew').onclick=gateOpen;
+  $('#r-title').textContent=timeUp?'Time’s up!':'Quiz complete!';
+  $('#r-pct').textContent=right;
+  $('#r-big').textContent='of '+Q.total+' '+noun(Q.total)+(mode==='name'?' named':' found')+' correctly';
+  $('#r-rows').innerHTML=[['Right on the first try',Q.first],['Right after more tries',right-Q.first],['Missed',answered-right]].concat(Q.total>answered?[['Not reached in time',Q.total-answered]]:[]).concat([['Round length',fmt(len)+(Q.limit?' (time limit '+fmt(Q.limit)+')':'')]]).map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('');
+  $('#r-miss').innerHTML=missed.length?missed.map(c=>subj==='capitals'?IT(c).n+' ('+byC[IT(c).c].n+')':subj==='mixed'&&IT(c).kind==='k'?IT(c).n+' ('+byC[IT(c).c].n+')':IT(c).n).sort().map(n=>'<span>'+esc(n)+'</span>').join(''):'<span>None</span>';
+  const again=[...missed];
+  $('#retry').hidden=!again.length;$('#retry').textContent='Practice these '+again.length;$('#retry').onclick=()=>{$('#res').hidden=true;startQuiz(again)};
+  $('#res').hidden=false;setTimeout(()=>{try{$('#again').focus({preventScroll:true})}catch(e){}},50);
+}
+function setPrompt(h){$('#prompt').innerHTML=h}
+function gateOpen(){SX=false;document.body.classList.remove('sx');document.body.classList.add('gate-on');$('#schange').textContent='Enter a new code';Q=null;clearInterval(timer);$('#res').hidden=true;$('#gmsg').textContent='';$('#gate').hidden=false;setPrompt('<span class="lab">Enter Your Code To Play</span>');if(!navigator.userActivation||navigator.userActivation.hasBeenActive)setTimeout(()=>{try{$('#gcode').focus()}catch(e){}},50)}/* the viewer refuses focus before the first tap */
+function gateDone(){SX=false;document.body.classList.remove('sx');$('#schange').textContent='Enter a new code';$('#gate').hidden=true;document.body.classList.remove('gate-on');const n=qName();$('#sttl').textContent=n;$('#sttl').hidden=!n;$('#sdesc').textContent=describe()}
+if(STUDENT){document.querySelectorAll('[data-sxall]').forEach(b=>b.onclick=()=>{SXALL=b.dataset.sxall==='1';document.querySelectorAll('[data-sxall]').forEach(x=>x.setAttribute('aria-pressed',x===b));paint();wait()});
+  $('#gexplore').onclick=async()=>{SX=true;Q=null;clearInterval(timer);$('#gate').hidden=true;$('#res').hidden=true;document.body.classList.remove('gate-on');
+    if(subj==='mixed'){await setSubj('countries')}
+    setHelp('normal');drawAdmin();
+    mode='explore';document.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode==='explore'));modeHint();
+    $('#sttl').hidden=true;$('#sdesc').textContent='';$('#schange').textContent='Enter a quiz code';applySubj();drawLabels();wait()};
+  $('#gform').addEventListener('submit',async e=>{e.preventDefault();const v=$('#gcode').value.trim();if(!v){$('#gmsg').textContent='Type your code first.';return}
+  $('#gplay').disabled=true;$('#gmsg').textContent='';const ok=await useCode(v);$('#gplay').disabled=false;if(!ok)$('#gmsg').textContent=useCode.err==='old'?'That code is from an older version. Ask your teacher for a new code.':'That code doesn’t look right. Check it with your teacher and try again.'});
+  $('#schange').onclick=gateOpen;$('#newcode').onclick=gateOpen}
+function ready(){Q=null;hlId=null;clearInterval(timer);hideFb();$('#s-done').textContent=0;$('#s-pct').textContent=0;$('#s-time').textContent='0:00';$('#s-tot').textContent=pool().length;$('#s-time').parentElement.classList.remove('low');
+  const n=pool().length;if(STUDENT){setPrompt('<span class="lab">Enter Your Code To Play</span>');paint();goHome(400);return}
+  setPrompt(n?'<span class="lab">Ready:</span><span class="q">Press Start To Begin</span><button class="pri pstart" id="pstart">Start Quiz</button>':'<span class="lab">Ready:</span><span class="q">Pick At Least One Place</span>');
+  const b=$('#pstart');if(b)b.onclick=()=>$('#start').click();paint();goHome(400)}
+const wait=()=>mode==='explore'?idle():ready();
+function idle(){Q=null;hlId=null;clearInterval(timer);hideFb();$('#s-done').textContent=0;$('#s-pct').textContent=0;$('#s-time').textContent='0:00';$('#s-tot').textContent=pool().length;$('#s-time').parentElement.classList.remove('low');
+  const what=subj==='capitals'?'capital':subj==='features'?'feature':subj==='ancient'||subj==='mixed'?'place':noun(1);
+  setPrompt('<span class="lab">Explore:</span><span class="q">Hover Over Or Tap Any '+TC(what)+'</span>');paint();goHome(400)}
+
+/* ---------- setup ---------- */
+let active=new Set();const openG=new Set();let GRP={};
+function cset(){return subj==='mixed'?mC:sel}
+const setFor=id=>subj==='mixed'?(kindOf(id)==='k'?mK:kindOf(id)==='f'?mF:mC):curSet();
+function curSet(){if(subj==='mixed')return mtab==='k'?mK:mtab==='f'?mF:mC;if(subj==='regions')return rsel;return subj==='cities'?ksel:subj==='features'?fsel:subj==='ancient'?asel:sel}
+function kcOptions(){const cs=C.map(c=>'<option value="'+esc(c.c)+'">'+esc(c.n)+'</option>').join('');
+  if(!$('#kc').options.length)$('#kc').innerHTML='<option value="">Choose a country…</option>'+cs;$('#kc').value=byC[kc]?kc:'';
+  if(!$('#mkc').options.length)$('#mkc').innerHTML='<option value="">Choose a country…</option><optgroup label="Capital cities">'+REG.map(([r,l])=>'<option value="cap:'+r+'">Capitals: '+l+'</option>').join('')+'</optgroup><optgroup label="Countries">'+cs+'</optgroup>';
+  $('#mkc').value=kc||'';if($('#mkc').value!==(kc||''))$('#mkc').value=''}
+function renderSetup(){
+  $('#conts').innerHTML=REG.map(([r,l])=>'<label class="ct" data-r="'+r+'"><input type="checkbox" data-r="'+r+'"><span class="nm">'+l+'<small></small></span></label>').join('');
+  kcOptions();
+  $('#fs').innerHTML='<option value="W">Whole world</option><optgroup label="Continents">'+REG.map(([r,l])=>'<option value="'+r+'">'+l+'</option>').join('')+'</optgroup><optgroup label="Countries">'+C.map(c=>'<option value="'+esc(c.c)+'">'+esc(c.n)+'</option>').join('')+'</optgroup>';
+  $('#mfs').innerHTML=$('#fs').innerHTML;
+  $('#era').innerHTML=ERAS.map(([e,l])=>'<option value="'+e+'">'+l+'</option>').join('');
+  applySubj();
+}
+function placeCtl(){const nr=$('.nrow'),tr=$('.trow'),st=$('#start').parentElement,box=$('#mxctl'),pan=$('.b-set .panel');
+  if(subj==='mixed'){if(tr.parentElement!==box){box.append(nr,tr,st)}}else if(tr.parentElement===box){pan.insertBefore(nr,pan.lastElementChild);pan.insertBefore(tr,pan.lastElementChild);pan.insertBefore(st,pan.lastElementChild)}
+  $('#qname').placeholder=subj==='mixed'?'Quiz name (optional)':'Optional';
+  $('#mxtog').setAttribute('aria-checked',mixOpen)}
+/* only countries that have states or provinces are offered in that quiz type */
+let RIX=null;fetchJSON('regions/index.json?v=6').then(x=>{RIX=x;regOpts()}).catch(()=>{});
+function regOpts(){const sel=$('#kc');if(!sel)return;for(const o of sel.options){const off=subj==='regions'&&RIX&&o.value&&!RIX[o.value];o.disabled=!!off;o.hidden=!!off}}
+function applySubj(){regOpts();
+  paint();placeCtl();
+  document.querySelectorAll('.subj button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.subj===subj));
+  document.querySelectorAll('.world button').forEach(x=>x.setAttribute('aria-pressed',(x.dataset.world==='ancient')===(subj==='ancient')));
+  const RN=RG[kc]?RG[kc].t[1]:'states and provinces';
+  const H={regions:'Pick '+RN,countries:'Pick countries',capitals:'Pick countries',cities:'Pick cities',features:'Pick geographic features',ancient:'Pick places',mixed:{c:'Add countries',k:'Add cities',f:'Add geographic features'}[mtab]};
+  const P={regions:'Search '+RN,countries:'Search the ticked continents',capitals:'Search the ticked continents',cities:'Search cities',features:'Search features',ancient:'Search places',mixed:{c:'Search the ticked continents',k:'Search cities',f:'Search features'}[mtab]};
+  $('#pickh').textContent=H[subj];$('#search').placeholder=P[subj];$('#search').value='';kcOptions();
+  document.querySelectorAll('.mtab button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mt===mtab));
+  if(subj==='features'||subj==='mixed'){$('#fs').value=fscope;$('#mfs').value=fscope}if(subj==='mixed'||subj==='countries'||subj==='capitals')syncActive();if(subj==='ancient')$('#era').value=era;
+  openG.clear();renderList();
+}
+function grp(key,label,items,empty){GRP[key]=items.map(i=>i.id);return {key,label,items}}
+function groupsHTML(groups,q,empty){const one=groups.length===1||(groups.length===2&&groups[0].key==='k:sel');
+  return groups.length?groups.map(G=>{const hits=q?G.items.filter(i=>norm(i.n).includes(q)).length:1;const open=one||openG.has(G.key)||(q&&hits>0);
+    return '<div class="grp'+(open?' open':'')+'" data-g="'+G.key+'"'+(q&&!hits?' hidden':'')+'><div class="hd"><button class="tog" data-tog="'+G.key+'" aria-expanded="'+open+'"><span class="chev" aria-hidden="true"></span>'+esc(G.label)+' <small></small></button><span class="ga"><button data-gall="'+G.key+'">All</button><button data-gnone="'+G.key+'">None</button></span></div><div class="items">'+
+      G.items.map(i=>'<label'+(q&&!norm(i.n).includes(q)?' hidden':'')+'><input type="checkbox" data-id="'+esc(i.id)+'"><span>'+esc(i.n)+(i.cap?'<span class="capm">capital</span>':'')+'</span></label>').join('')+'</div></div>'}).join(''):'<p class="empty">'+empty+'</p>'}
+/* the cities already in a mixed quiz, grouped by country, each removable */
+function chosenHTML(){const by={};[...mK].forEach(id=>{const x=KI[id];if(x)(by[x.c]=by[x.c]||[]).push(id)});const cs=Object.keys(by).sort((a,b)=>byC[a].n.localeCompare(byC[b].n));if(!cs.length)return '';
+  return '<div class="chosen"><div class="chd"><b>In this quiz</b><span>'+mK.size+' '+(mK.size===1?'city':'cities')+' from '+cs.length+' '+(cs.length===1?'country':'countries')+'</span><button class="link" data-kclr="1">Remove all</button></div><div class="cbody">'+
+    cs.map(c=>'<div class="ccty"><button class="ccn" data-kgo="'+c+'" title="Show '+esc(byC[c].n)+'’s cities">'+esc(byC[c].n)+'</button><span class="chips">'+
+      by[c].sort((a,b)=>KI[a].n.localeCompare(KI[b].n)).map(id=>'<button class="chip" data-krm="'+id+'" aria-label="Remove '+esc(KI[id].n)+'">'+esc(KI[id].n)+'<span aria-hidden="true">×</span></button>').join('')+'</span></div>').join('')+'</div></div>'}
+function renderMix(){GRP={};const q=t=>norm($('[data-ms="'+t+'"]').value||'');
+  const gc=REG.map(([r,l])=>grp('c:'+r,l,C.filter(c=>c.r===r).map(c=>({id:c.c,n:c.n}))));
+  const cap=String(kc).startsWith('cap:')?kc.slice(4):'';let gk=[];
+  if(cap)gk=[grp('k:cap','Capital cities: '+regName(cap),C.filter(c=>c.r===cap&&CAPK[c.c]).map(c=>({id:CAPK[c.c],n:KI[CAPK[c.c]].n+' ('+c.n+')'})).sort((a,b)=>a.n.localeCompare(b.n)))];
+  else if(K&&byC[kc])gk=[grp('k:'+kc,byC[kc].n,K[kc].map(c=>({id:'k'+c.k,n:c.n,cap:CAPK[kc]==='k'+c.k})))];
+  const L=F?scopeItems(fscope):[];const gf=TORD.map(t=>grp('f:'+t,TLAB[t],L.filter(i=>i.t===t))).filter(x=>x.items.length);
+  $('[data-ml="c"]').innerHTML=groupsHTML(gc,q('c'),'');
+  $('#kchosen').innerHTML=chosenHTML();$('[data-ml="k"]').innerHTML=groupsHTML(gk,q('k'),'Choose a country above, or the capital cities of a continent.');
+  $('[data-ml="f"]').innerHTML=groupsHTML(gf,q('f'),'No geographic features found here.');
+  $('#list').innerHTML='';sync()}
+function renderList(){
+  if(subj==='mixed')return renderMix();
+  const q=norm($('#search').value||'');GRP={};let groups=[],empty='';
+  if(subj==='features'){const L=scopeItems(fscope);groups=TORD.map(t=>grp(t,TLAB[t],L.filter(i=>i.t===t))).filter(x=>x.items.length);empty='No geographic features found here.'}
+  else if(subj==='regions'){if(RG[kc])groups=[grp('r',byC[kc].n,Object.values(byR).map(r=>({id:r.id,n:r.n})))];empty=kc&&RG[kc]===null?'There are no states or provinces for this country.':'Choose a country on the left to see its '+(RG[kc]?RG[kc].t[1]:'states and provinces')+'.'}
+  else if(subj==='cities'){const L=K&&kc?K[kc]:null;if(L)groups=[grp('k',byC[kc].n,L.map(c=>({id:'k'+c.k,n:c.n})))];empty='Choose a country on the left to see its cities.'}
+  else if(subj==='ancient'){const L=aQuiz();groups=REG.map(([r,l])=>grp(r,l,L.filter(i=>i.r===r))).filter(x=>x.items.length);empty='Nothing to quiz in this period.'}
+  else{groups=REG.filter(([r])=>active.has(r)).map(([r,l])=>grp(r,l,C.filter(c=>c.r===r).map(c=>({id:c.c,n:c.n}))));empty='Tick a continent on the left to choose its countries.'}
+  $('#list').innerHTML=groupsHTML(groups,q,empty);
+  sync();
+}
+function sync(){
+  for(const [key,ids] of Object.entries(GRP)){const hd=document.querySelector('.grp[data-g="'+key+'"] .hd small');if(hd)hd.textContent=ids.filter(i=>setFor(i).has(i)).length+' of '+ids.length}
+  document.querySelectorAll('#list input[data-id],.mixl input[data-id]').forEach(i=>i.checked=setFor(i.dataset.id).has(i.dataset.id));
+  if(subj==='mixed')mixSum();
+  if(subj==='countries'||subj==='capitals')for(const [r] of REG){const CS=cset();const inR=C.filter(c=>c.r===r),on=inR.filter(c=>CS.has(c.c)).length;
+    const lab=document.querySelector('.ct[data-r="'+r+'"]');if(lab){const i=lab.querySelector('input');i.checked=active.has(r);i.indeterminate=active.has(r)&&on<inR.length;lab.classList.toggle('on',active.has(r));lab.querySelector('small').textContent=on+' of '+inR.length}}
+  if(subj==='cities')drawLabels();
+  if(subj==='features'){const fk2=fscope+'|'+[...fsel].sort().join();if(fk2!==sync.fk2){sync.fk2=fk2;drawFeatures()}}
+  if(subj==='mixed'){const ck=[...mK].sort().join()+'|'+(mixOpen?kc:''),ak=mixAdm().slice().sort().join();if(ck!==sync.ck){sync.ck=ck;drawCities();drawLabels()}if(ak!==[...admSet].sort().join())drawAdmin();const fk=[...mF].sort().join();if(fk!==sync.fk){sync.fk=fk;drawFeatures()}}
+  const n=pool().length,nn=n+' '+noun(n);$('#selN').textContent=nn.length>24?n+' '+(n===1?'place':'places'):nn;/* long names such as 'municipalities and state cities' would wrap the button */$('#start').disabled=!n;msg('');
+  save();
+  if(!Q||!Q.cur)paint();
+  clearTimeout(fitT);fitT=setTimeout(()=>{if(!svg)return;if(mode!=='explore'&&(!Q||(Q.cur&&!Object.keys(Q.res).length&&Q.sig!==pool().join())))ready();else if(!Q||!Q.cur||mode==='explore')svg.transition().duration(500).call(zoom.transform,homeT())},300);
+}
+let fitT;
+function syncActive(){const CS=cset();active=new Set(C.filter(c=>CS.has(c.c)).map(c=>c.r))}
+function mixKcCounts(){const n={};[...mK].forEach(id=>{const x=KI[id];if(x)n[x.c]=(n[x.c]||0)+1});for(const o of $('#mkc').options){if(!byC[o.value])continue;const t=byC[o.value].n+(n[o.value]?' · '+n[o.value]+' ticked':'');if(o.textContent!==t)o.textContent=t}}
+function mixSum(){mixKcCounts();const part=(n,one,many,key)=>!n?'':'<span>'+n+' '+(n===1?one:many)+(n?'<button data-mclr="'+key+'" aria-label="Remove all '+many+'" title="Remove all '+many+'">×</button>':'')+'</span>';
+  const tot=mC.size+mK.size+mF.size;$('#mixsum').innerHTML=tot?'<span class="tot">'+tot+' question'+(tot===1?'':'s')+':</span>'+part(mC.size,'country','countries','c')+part(mK.size,'city','cities','k')+part(mF.size,'feature','features','f'):'<span class="none0">Nothing added yet</span>'}
+$('#mixsum').addEventListener('click',e=>{const b=e.target.closest('[data-mclr]');if(!b)return;const t=b.dataset.mclr;if(t==='c'){mC=new Set()}else if(t==='k'){mK=new Set();openG.delete('k:sel')}else mF=new Set();renderList()});
+$('#mixb').addEventListener('change',e=>{const i=e.target;if(!i.dataset.id)return;const S=setFor(i.dataset.id);i.checked?S.add(i.dataset.id):S.delete(i.dataset.id);if(kindOf(i.dataset.id)==='k')keepScroll(renderMix);else sync()});
+function keepScroll(fn){const L=[...document.querySelectorAll('.mixl,.chosen .cbody')],top=L.map(l=>l.scrollTop);fn();[...document.querySelectorAll('.mixl,.chosen .cbody')].forEach((l,i)=>{if(top[i]!=null)l.scrollTop=top[i]})}
+$('#mixb').addEventListener('input',e=>{if(e.target.dataset.ms)renderMix()});
+$('#mixb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.krm){mK.delete(b.dataset.krm);keepScroll(renderMix);return}
+  if(b.dataset.kclr){mK=new Set();renderMix();return}
+  if(b.dataset.kgo){kc=b.dataset.kgo;$('#mkc').value=kc;$('[data-ms="k"]').value='';sync.ck=null;renderMix();drawAdmin();save();const g=document.querySelector('[data-ml="k"] .grp');if(g)g.scrollIntoView({block:'nearest'});return}
+  if(b.dataset.mall){mC=new Set(C.map(c=>c.c));sync();return}
+  if(b.dataset.tog){const key=b.dataset.tog,G=b.closest('.grp'),open=!G.classList.contains('open');G.classList.toggle('open',open);b.setAttribute('aria-expanded',open);open?openG.add(key):openG.delete(key);return}
+  const key=b.dataset.gall||b.dataset.gnone;if(!key||!GRP[key])return;GRP[key].forEach(id=>b.dataset.gall?setFor(id).add(id):setFor(id).delete(id));if(key.startsWith('k:'))keepScroll(renderMix);else sync()});
+$('#mkc').addEventListener('change',()=>{kc=$('#mkc').value;$('[data-ms="k"]').value='';[...openG].filter(k=>k.startsWith('k:')).forEach(k=>openG.delete(k));sync.ck=null;renderMix();drawAdmin();save()});
+$('#mfs').addEventListener('change',()=>{fscope=$('#mfs').value;$('#fs').value=fscope;$('[data-ms="f"]').value='';[...openG].filter(k=>k.startsWith('f:')).forEach(k=>openG.delete(k));renderMix();drawAdmin();save()});
+function setMixOpen(v){mixOpen=v;placeCtl();paint();sync.ck=null;sync.fk=null;sync();drawAdmin();save()}
+$('#mxtog').onclick=()=>setMixOpen(!mixOpen);
+$('#conts').addEventListener('change',e=>{const r=e.target.dataset.r;if(!r)return;const CS=cset();if(e.target.checked){active.add(r);C.filter(c=>c.r===r).forEach(c=>CS.add(c.c))}else{active.delete(r);C.filter(c=>c.r===r).forEach(c=>CS.delete(c.c))}renderList()});
+$('#list').addEventListener('change',e=>{const i=e.target;if(!i.dataset.id)return;const S=curSet();i.checked?S.add(i.dataset.id):S.delete(i.dataset.id);sync()});
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tog){const key=b.dataset.tog,G=b.closest('.grp'),open=!G.classList.contains('open');G.classList.toggle('open',open);b.setAttribute('aria-expanded',open);open?openG.add(key):openG.delete(key);return}
+  const key=b.dataset.gall||b.dataset.gnone;if(!key||!GRP[key])return;const S=curSet();GRP[key].forEach(id=>b.dataset.gall?S.add(id):S.delete(id));sync()});
+$('#search').addEventListener('input',renderList);
+$('#none').onclick=()=>{if(subj==='mixed')mC=new Set();else sel=new Set();active=new Set();renderList()};
+$('#all').onclick=()=>{if(subj==='mixed')mC=new Set(C.map(c=>c.c));else sel=new Set(C.map(c=>c.c));syncActive();renderList()};
+
+function spacedKsel(){const all=Object.keys(byK);if(!all.length)return new Set();if(kc==='TWN')return new Set(all);/* Taiwan: every city on by default */const T=homeT(all);const gap=26/(T.k*ppu());const acc=[];
+  const L=K[kc].slice().sort((a,b)=>a.r-b.r);for(const c of L){if(acc.every(q=>Math.hypot(q.p[0]-c.p[0],q.p[1]-c.p[1])>=gap))acc.push(c)}return new Set(acc.map(c=>'k'+c.k))}
+async function setCountry(c,keep){kc=c;await loadCities();drawCities();ksel=keep?new Set([...keep].filter(id=>byK[id])):spacedKsel();drawAdmin();drawLabels();renderList();wait()}
+$('#kc').addEventListener('change',async()=>{const v=$('#kc').value;if(subj==='regions'){kc=v;$('#search').value='';openG.clear();if(v)await loadRegions(v);drawRegions();rsel=new Set(Object.keys(byR));rselC=kc;applySubj();wait();save();return}if(subj==='mixed'){kc=v;$('#search').value='';openG.clear();drawCities();drawAdmin();drawLabels();renderList();save();return}if(v)setCountry(v);else{kc='';drawCities();ksel=new Set();drawAdmin();drawLabels();renderList();idle()}});
+document.querySelectorAll('.mbt button').forEach(b=>b.onclick=()=>{mb=b.dataset.mb==='1';document.querySelectorAll('.mbt button').forEach(x=>x.setAttribute('aria-pressed',x===b));paint();layoutLabels();save();setTimeout(myCode,0)});
+document.querySelectorAll('.help button').forEach(b=>b.onclick=()=>{help=b.dataset.help;document.querySelectorAll('.help button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawAdmin();drawLabels();save();setTimeout(myCode,0)});
+function redraw(){sync.ck=null;sync.fk=null;sync.fk2=null;drawRegions();drawCities();drawFeatures();drawCaps();drawAncient();drawAdmin();drawLabels()}
+async function setSubj(s){if(s===subj)return;const prev=subj;subj=s;Q=null;hlId=null;clearInterval(timer);hideFb();$('#res').hidden=true;
+  try{
+    if(s==='features'){await loadFeatures();redraw();if(!fsel.size||![...fsel].every(id=>byF[id]))fsel=defaultSel(fscope)}
+    else if(s==='regions'){if(!byC[kc]||(RIX&&!RIX[kc]))kc=byC[store.get().kc]&&(!RIX||RIX[store.get().kc])?store.get().kc:'TWN';await loadRegions(kc);redraw();if(rselC!==kc||![...rsel].every(id=>byR[id])){rsel=new Set(Object.keys(byR));rselC=kc}}
+    else if(s==='cities'){await loadCities();if(!byC[kc])kc=byC[store.get().kc]?store.get().kc:'TWN';redraw();if(!ksel.size||![...ksel].every(id=>byK[id]))ksel=spacedKsel();drawLabels()}
+    else if(s==='mixed'){await Promise.all([loadCities(),loadFeatures()]);mixOpen=true;if(!byC[kc]&&!String(kc).startsWith('cap:'))kc='';redraw()}
+    else if(s==='ancient'){await loadEra(era);redraw();if(!asel.size||![...asel].every(id=>byA[id]&&byA[id].q))asel=new Set(aQuiz().map(i=>i.id))}
+    else redraw();
+  }catch(e){subj=prev;redraw();setPrompt('<span class="lab">That could not load. Refresh to try again.</span>');return}
+  if(s!=='ancient')lastModern=s;
+  applySubj();wait();save()}
+/* a new quiz type starts without the last quiz's name, so a code never carries a name meant for another quiz */
+function newType(s){if(s!==subj&&!STUDENT&&$('#qname').value){$('#qname').value='';saveN()}setSubj(s)}
+document.querySelectorAll('.subj button').forEach(b=>b.onclick=()=>newType(b.dataset.subj));
+document.querySelectorAll('.world button').forEach(b=>b.onclick=()=>newType(b.dataset.world==='ancient'?'ancient':(lastModern||'countries')));
+$('#fs').addEventListener('change',()=>{fscope=$('#fs').value;if(subj==='mixed'){$('#search').value='';openG.clear();drawAdmin();renderList();save();return}drawFeatures();drawAdmin();fsel=defaultSel(fscope);$('#search').value='';openG.clear();renderList();wait()});
+$('#era').addEventListener('change',async()=>{era=$('#era').value;try{await loadEra(era)}catch(e){setPrompt('<span class="lab">That period could not load. Refresh to try again.</span>');return}drawAncient();asel=new Set(aQuiz().map(i=>i.id));$('#search').value='';openG.clear();renderList();wait()});
+
+$('#start').onclick=()=>{if(subj==='mixed'&&mixOpen)setMixOpen(false);startQuiz();document.querySelector('.stage').scrollIntoView({behavior:'smooth',block:'start'})};
+$('#again').onclick=()=>{$('#res').hidden=true;startQuiz()};
+$('#resclose').onclick=()=>{$('#res').hidden=true};
+$('#res').addEventListener('click',e=>{if(e.target.id==='res')$('#res').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#res').hidden)$('#res').hidden=true;
+  if(e.key==='Escape'&&$('#shtest').open){$('#shtest').open=false;$('#shtest summary').focus()}
+  /* keep Tab inside an open dialog: the code screen or the results */
+  if(e.key==='Tab'){const box=$('#gate')&&!$('#gate').hidden?$('#gform'):!$('#res').hidden?$('#res .box'):null;if(!box)return;
+    const f=[...box.querySelectorAll('button,input,a[href],select')].filter(x=>!x.disabled&&!x.hidden&&x.getClientRects().length);if(!f.length)return;
+    const i=f.indexOf(document.activeElement);if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i===-1||i===f.length-1)){e.preventDefault();f[0].focus()}}});
+function saveN(){setTimeout(myCode,0);if(STUDENT)return;try{const o=store.get();o.qname=$('#qname').value;store.set(o)}catch(e){}}
+$('#qname').addEventListener('input',saveN);
+function saveT(){setTimeout(myCode,0);$('#tcwrap').hidden=$('#tlim').value!=='custom';msg('');try{const o=store.get();o.tlim=$('#tlim').value;o.tcus=$('#tcus').value;store.set(o)}catch(e){}}
+$('#tlim').addEventListener('change',()=>{saveT();if(mode!=='explore'&&(!Q||!Q.cur||Q.end||!Object.keys(Q.res).length))ready()});
+$('#tcus').addEventListener('change',()=>{const i=$('#tcus'),m=parseFloat(i.value);i.value=isFinite(m)?Math.min(120,Math.max(0.5,Math.round(m*2)/2)):4;saveT();if(mode!=='explore'&&(!Q||!Q.cur||Q.end||!Object.keys(Q.res).length))ready()});
+const MHINT={find:'click each place',name:'type each name',explore:'browse, no score'};
+function modeHint(){$('#mhint').textContent=MHINT[mode]||''}
+document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;modeHint();document.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawLabels();
+  wait();save()});
+
+/* quiz codes: W2 countries, C2 capitals, K2 cities, S2 states, F4 features, A2 ancient, M2 mixed; then ~t time limit, ~mn Name it, ~hh hard map help, ~b1 modern borders, ~q quiz name */
+const b64=by=>btoa(String.fromCharCode(...by)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=s=>atob(s.replace(/-/g,'+').replace(/_/g,'/'));
+function bits(list,has){const by=new Uint8Array(Math.ceil(list.length/8));list.forEach((c,i)=>{if(has(c))by[i>>3]|=1<<(i&7)});return b64(by)}
+const unbits=(list,s)=>{const b=unb64(s);return new Set(list.filter((id,i)=>(b.charCodeAt(i>>3)||0)&(1<<(i&7))))};
+const A64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const en2=n=>A64[n>>6]+A64[n&63],de2=s=>A64.indexOf(s[0])*64+A64.indexOf(s[1]);
+/* version-2 codes: a selection is written as a starting point plus changes, whichever is shortest:
+   *  everything   n  nothing   d  the default picks   gX  whole continents (X = which ones)   bXXXX  one bit per item
+   followed by +items to add and !items to take away (1 character per item for lists up to 64, else 2) */
+const iw=n=>n<=64?1:2;
+const encIdx=(a,w)=>{const e=i=>w===1?A64[i]:en2(i);let o='';for(let j=0;j<a.length;){let k=j;while(k+1<a.length&&a[k+1]===a[k]+1)k++;if(k-j>=2){o+=e(a[j])+':'+e(a[k]);j=k+1}else{o+=e(a[j]);j++}}return o};
+function decIdx(t,w){const out=[],rd=i=>{const v=w===1?A64.indexOf(t[i]):de2(t.slice(i,i+w));if(v<0||isNaN(v))throw 0;return v};let i=0;
+  while(i<t.length){if(i+w>t.length)throw 0;const a=rd(i);i+=w;if(t[i]===':'){i++;if(i+w>t.length)throw 0;const b=rd(i);i+=w;if(b<a||b-a>5000)throw 0;for(let v=a;v<=b;v++)out.push(v)}else out.push(a)}return out}
+const contGroups=()=>REG.map(([r])=>order.filter(c=>byC[c].r===r));
+function encSet(list,set,o={}){const n=list.length,w=iw(n),has=list.map(id=>set.has(id)),idx=new Map(list.map((id,i)=>[id,i]));
+  const delta=base=>{const add=[],rem=[];has.forEach((h,i)=>{if(h&&!base[i])add.push(i);if(!h&&base[i])rem.push(i)});return (add.length?'+'+encIdx(add,w):'')+(rem.length?'!'+encIdx(rem,w):'')};
+  const c=['*'+delta(list.map(()=>true)),'n'+delta(list.map(()=>false)),'b'+bits(list,id=>set.has(id))];
+  if(o.def)c.push('d'+delta(list.map(id=>o.def.has(id))));
+  if(o.groups){let mask=0;const base=list.map(()=>false);o.groups.forEach((g,gi)=>{if(g.filter(id=>set.has(id)).length*2>g.length){mask|=1<<gi;g.forEach(id=>{const i=idx.get(id);if(i!=null)base[i]=true})}});c.push('g'+A64[mask]+delta(base))}
+  return c.sort((a,b)=>a.length-b.length)[0]}
+function decSet(list,t,o={}){if(!t)throw 0;const n=list.length,w=iw(n),k=t[0];let rest=t.slice(1),base;
+  if(k==='b')return unbits(list,rest);
+  if(k==='*')base=list.map(()=>true);else if(k==='n')base=list.map(()=>false);else if(k==='d'){if(!o.def)throw 0;base=list.map(id=>o.def.has(id))}
+  else if(k==='g'){const mask=A64.indexOf(rest[0]);if(mask<0)throw 0;rest=rest.slice(1);base=list.map(()=>false);const idx=new Map(list.map((id,i)=>[id,i]));(o.groups||[]).forEach((g,gi)=>{if(mask&(1<<gi))g.forEach(id=>{const i=idx.get(id);if(i!=null)base[i]=true})})}
+  else throw 0;
+  const m=rest.match(/^(?:\+([A-Za-z0-9_:-]+))?(?:!([A-Za-z0-9_:-]+))?$/);if(!m)throw 0;
+  if(m[1])decIdx(m[1],w).forEach(i=>{if(i>=n)throw 0;base[i]=true});if(m[2])decIdx(m[2],w).forEach(i=>{if(i>=n)throw 0;base[i]=false});
+  return new Set(list.filter((id,i)=>base[i]))}
+/* cities: optional cX = the capital cities of whole continents, then one entry per country whose cities differ from that */
+function capBase(mask){const by={};REG.forEach(([r],gi)=>{if(mask&(1<<gi))order.forEach(c=>{if(byC[c].r===r&&CAPK[c])by[c]=new Set([CAPK[c]])})});return by}
+function encodeMix2(){const ci=Object.fromEntries(order.map((c,i)=>[c,i]));const by={};[...mK].forEach(id=>{const x=KI[id];if(x)(by[x.c]=by[x.c]||new Set()).add(id)});
+  let mask=0;REG.forEach(([r],gi)=>{const cs=order.filter(c=>byC[c].r===r&&CAPK[c]);if(cs.length&&cs.filter(c=>by[c]&&by[c].has(CAPK[c])).length*2>cs.length)mask|=1<<gi});
+  const base=capBase(mask),same=(a,b)=>(a?a.size:0)===(b?b.size:0)&&[...(a||[])].every(x=>b&&b.has(x));
+  const cs=[...new Set(Object.keys(by).concat(Object.keys(base)))].sort().filter(c=>!same(by[c],base[c]));
+  const ks=(mask?['c'+A64[mask]]:[]).concat(cs.map(c=>en2(ci[c])+encSet(K[c].map(y=>'k'+y.k),by[c]||new Set()))).join(',');
+  return 'M2.'+(mode==='name'?'n':'f')+'.'+encSet(order,mC,{groups:contGroups()})+'.'+(ks||'n')+'.'+encSet(F.map(i=>i.id),mF)}
+function decodeMix2(t){const p=t.split('.');if(p.length!==5||!/^[fn]$/.test(p[1]))throw 0;const C2=decSet(order,p[2],{groups:contGroups()}),K2=new Set();
+  if(p[3]!=='n'){let parts=p[3].split(','),by={};if(parts[0][0]==='c'&&parts[0].length===2){const mask=A64.indexOf(parts[0][1]);if(mask<0)throw 0;by=capBase(mask);parts=parts.slice(1)}
+    for(const part of parts){const c=order[de2(part.slice(0,2))];if(!c||!K[c])throw 0;by[c]=decSet(K[c].map(y=>'k'+y.k),part.slice(2))}
+    Object.values(by).forEach(S=>S.forEach(id=>K2.add(id)))}
+  return {mode:p[1]==='n'?'name':'find',C2,K2,F2:decSet(F.map(i=>i.id),p[4])}}
+function qName(){return ($('#qname')?$('#qname').value:'').replace(/\s+/g,' ').trim().slice(0,40)}
+function nameEnc(n){return n?'~q'+n.replace(/[%~_]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase()).replace(/ /g,'_'):''}
+function nameDec(x){try{return decodeURIComponent(x.replace(/_/g,' ')).trim().slice(0,40)}catch(e){return x.replace(/_/g,' ').trim().slice(0,40)}}
+/* public codes: the internal code packed into 6-bit symbols (63 common characters directly; punctuation, common
+   pieces such as "~t" and "W2." and anything else through an escape), then written in Crockford base32
+   (digits and capitals, no I, L, O or U). Not case-sensitive, only letters and digits, so codes survive links,
+   emails and chats; hyphens and spaces are ignored when a code is entered. Older dotted codes are refused. */
+const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const PK_D=A64.replace('-',''),PK_E=['-','.','*','!','+',':',',','~','%','W2.','C2.','K2.','S2.','F4.','A2.','M2.','~t','~mn','~hh','~b1','~q','~m','~h','~b'],PK_RAW=63;
+function toPub(s){const bitsOut=[];const put=(v,n)=>{for(let k=n-1;k>=0;k--)bitsOut.push((v>>k)&1)};
+  for(let i=0;i<s.length;){let tok=null;for(const t of PK_E)if(t.length>1&&s.startsWith(t,i)&&(!tok||t.length>tok.length))tok=t;
+    if(tok){put(63,6);put(PK_E.indexOf(tok),6);i+=tok.length;continue}
+    const ch=s[i],d=PK_D.indexOf(ch),e=PK_E.indexOf(ch);
+    if(d>=0)put(d,6);else if(e>=0){put(63,6);put(e,6)}else{put(63,6);put(PK_RAW,6);put(ch.charCodeAt(0),16)}i++}
+  while(bitsOut.length%5)bitsOut.push(0);let o='';for(let i=0;i<bitsOut.length;i+=5){let v=0;for(let k=0;k<5;k++)v=v*2+bitsOut[i+k];o+=B32[v]}return o}
+function fromPub(c){c=String(c).toUpperCase().replace(/[\s-]/g,'').replace(/[IL]/g,'1').replace(/O/g,'0');if(!c||/[^0-9A-HJKMNP-TV-Z]/.test(c))throw 0;
+  const b=[];for(const ch of c){const v=B32.indexOf(ch);for(let k=4;k>=0;k--)b.push((v>>k)&1)}let p=0;const get=n=>{if(p+n>b.length)throw 0;let v=0;for(let k=0;k<n;k++)v=v*2+b[p++];return v};
+  let out='';while(b.length-p>=6){const v=get(6);if(v<63){out+=PK_D[v];continue}const e=get(6);if(e===PK_RAW)out+=String.fromCharCode(get(16));else if(e<PK_E.length)out+=PK_E[e];else throw 0}
+  if(b.slice(p).some(x=>x))throw 0;return out}
+function encode(){return toPub(encode1()+nameEnc(qName()))}
+function encode1(){const t=limitSec(),tt=(t?'~t'+t:'')+(subj!=='mixed'&&mode==='name'?'~mn':'')+(subj==='cities'&&help==='hard'?'~hh':'')+(subj==='ancient'&&mb?'~b1':'');
+  if(subj==='mixed')return encodeMix2()+tt;
+  if(subj==='regions')return 'S2.'+kc+'.'+encSet(Object.keys(byR),rsel)+tt;
+  if(subj==='features')return 'F4.'+fscope+'.'+encSet(scopeItems(fscope).map(i=>i.id),fsel,{def:defaultSel(fscope)})+tt;
+  if(subj==='cities')return 'K2.'+kc+'.'+encSet(K[kc].map(c=>'k'+c.k),ksel)+tt;
+  if(subj==='ancient')return 'A2.'+era+'.'+encSet(aQuiz().map(i=>i.id),asel)+tt;
+  if(subj==='countries'||subj==='capitals')return (subj==='capitals'?'C2.':'W2.')+encSet(order,sel,{groups:contGroups()})+tt;
+  return ''}
+function setLimit(t){const o=[...$('#tlim').options].find(o=>+o.value===t&&o.value!=='custom');if(o)$('#tlim').value=o.value;else{$('#tlim').value='custom';$('#tcus').value=+(t/60).toFixed(2)}saveT()}
+function decode(s){s=String(s).trim();if(/[.~*!]/.test(s))throw 'old';s=fromPub(s);let qn='';const qm=s.match(/~q([^~]*)$/);if(qm){qn=nameDec(qm[1]);s=s.slice(0,qm.index)}s=s.replace(/\s+/g,'');let t=0,md='',hp='',bd='',m;while((m=s.match(/~([tmhb])([a-z0-9]+)$/))){if(m[1]==='t')t=+m[2];else if(m[1]==='m')md=m[2];else if(m[1]==='h')hp=m[2];else bd=m[2];s=s.slice(0,m.index)}
+  const r=decode0(s,t);r.m=md||(r.kind!=='mixed'?'f':'');r.qn=qn;r.hp=hp;r.bd=bd;return r}
+function decode0(s,t){
+  s=s.replace(/^([a-z])([24])\./i,(x,a,n)=>a.toUpperCase()+n+'.').replace(/^([KS]2\.)([a-z]{3})\./i,(x,a,c)=>a+c.toUpperCase()+'.').replace(/^(F4\.)([a-z]+)\./i,(x,a,c)=>{const u=c.toUpperCase();return a+((u==='W'||byC[u])&&!isReg(c)?u:c)+'.'});
+  let v=s.match(/^(W|C)2\.(.+)$/);if(v)return {kind:v[1]==='C'?'capitals':'countries',v2:1,set:v[2],t};
+  v=s.match(/^(K|S)2\.([A-Z]{3})\.(.+)$/);if(v&&byC[v[2]])return {kind:v[1]==='K'?'cities':'regions',v2:1,c:v[2],set:v[3],t};
+  v=s.match(/^F4\.([A-Za-z]+)\.(.+)$/);if(v&&(v[1]==='W'||byC[v[1]]||isReg(v[1])))return {kind:'features',v2:1,sc:v[1],set:v[2],t};
+  v=s.match(/^A2\.([a-z0-9]+)\.(.+)$/);if(v&&ERAS.some(([e])=>e===v[1]))return {kind:'ancient',v2:1,era:v[1],set:v[2],t};
+  if(/^M2\./.test(s))return {kind:'mixed',v2:1,s,t};
+  throw 0}
+let msgT;function msg(t,html){const m=$('#codemsg');clearTimeout(msgT);if(!t){m.hidden=true;return}m[html?'innerHTML':'textContent']=t;m.hidden=false;msgT=setTimeout(()=>m.hidden=true,html?20000:4000)}
+document.addEventListener('click',e=>{if(!e.target.closest('#codemsg,#copy,#loadcode'))$('#codemsg').hidden=true});
+function describe(){const n=pool().length,t=limitSec();let w=n+' '+noun(n);
+  if(subj==='mixed'){const L=[[mC.size,'country','countries'],[mK.size,'city','cities'],[mF.size,'feature','features']].filter(x=>x[0]).map(x=>x[0]+' '+(x[0]===1?x[1]:x[2]));w=(L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0]||'nothing')+', '+(mode==='name'?'Name it':'Find it')}
+  else if(subj==='cities'||subj==='regions')w+=' in '+byC[kc].n;else if(subj==='features')w+=byC[fscope]?' in '+byC[fscope].n:fsReg()?' in '+regName(fscope):' worldwide';else if(subj==='ancient')w+=', '+eraName(era);
+  return w+(subj!=='mixed'?', '+(mode==='name'?'Name it':'Find it'):'')+(t?', '+fmt(t)+' time limit':'')}
+function myCode(){const el=$('#mycode');if(!el||STUDENT)return;let c='';try{if(pool().length&&!((subj==='cities'||subj==='regions')&&!byC[kc]))c=encode()}catch(e){c=''}
+  const LONG=48;el.classList.toggle('none',!c);el.classList.toggle('long',c.length>LONG);el.classList.toggle('open',!!(c.length>LONG&&myCode.show));
+  if(!c)el.textContent='Pick something to quiz';
+  else if(c.length<=LONG||myCode.show){el.textContent='';const sp=document.createElement('span');sp.className='mctext';sp.textContent=c;el.append(sp);if(c.length>LONG){const h=document.createElement('button');h.type='button';h.className='link mchide';h.textContent='Hide code';el.append(h)}}
+  else{el.innerHTML='<span class="mcready">Code ready</span><span class="mcn">'+c.length+' characters</span><button type="button" class="link mcshow">Show code</button>'}el.title=c?'This quiz’s code: '+(qName()?qName()+' · ':'')+describe():''}
+$('#mycode').addEventListener('click',e=>{if(e.target.closest('.mcshow')){myCode.show=true;myCode()}else if(e.target.closest('.mchide')){myCode.show=false;myCode()}});
+$('#copy').onclick=async()=>{if((subj==='cities'||subj==='regions')&&!byC[kc]){msg('Choose a country first.');return}if(!pool().length){msg('Pick something to quiz first.');return}const c=encode(),what=describe();
+  const legacy=()=>{const ta=document.createElement('textarea');ta.value=c;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok};
+  try{try{await navigator.clipboard.writeText(c)}catch(e){if(!legacy())throw e}const b=$('#copy');b.classList.add('done');b.lastChild.textContent='Copied!';setTimeout(()=>{b.classList.remove('done');b.lastChild.textContent='Copy code'},1600);msg('Code copied: '+(qName()?esc(qName())+' ('+what+')':what)+'.'+(mode==='explore'?' Codes always play as a quiz. Students can explore on their own from the student page.':''))}
+  catch(e){myCode.show=true;myCode();const r=document.createRange();r.selectNodeContents($('#mycode .mctext')||$('#mycode'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);msg('Press Ctrl+C (or ⌘C) to copy the highlighted code.')}};
+$('#code').addEventListener('keydown',e=>{if(e.key==='Enter')$('#loadcode').click()});
+$('#loadcode').onclick=async()=>{if(await useCode($('#code').value))$('#shtest').open=false};
+$('#shtest').addEventListener('toggle',()=>{if($('#shtest').open)setTimeout(()=>$('#code').focus(),0)});
+function setHelp(h){help=h;document.querySelectorAll('.help button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.help===help))}
+function setMb(on){mb=on;document.querySelectorAll('.mbt button').forEach(x=>x.setAttribute('aria-pressed',(x.dataset.mb==='1')===mb))}
+async function useCode(raw){useCode.err='';try{const d=decode(raw);setLimit(d.t);hlId=null;if(d.kind==='cities')setHelp(d.hp==='h'?'hard':'normal');if(d.kind==='ancient')setMb(d.bd==='1');$('#qname').value=d.qn||'';saveN();
+    if(d.kind==='features'){await loadFeatures();subj='features';fscope=d.sc;redraw();const L=scopeItems(fscope).map(i=>i.id);fsel=decSet(L,d.set,{def:defaultSel(fscope)})}
+    else if(d.kind==='ancient'){await loadEra(d.era);subj='ancient';era=d.era;redraw();const L=aQuiz().map(i=>i.id);asel=decSet(L,d.set)}
+    else if(d.kind==='mixed'){await Promise.all([loadCities(),loadFeatures()]);const m=decodeMix2(d.s);subj='mixed';mC=m.C2;mK=m.K2;mF=m.F2;mixOpen=false;
+      mode=m.mode;document.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===mode));modeHint();if(mK.size)kc=KI[[...mK][0]].c;redraw()}
+    else if(d.kind==='regions'){const R=await loadRegions(d.c);if(!R)throw 0;subj='regions';kc=d.c;redraw();rsel=decSet(Object.keys(byR),d.set);rselC=kc}
+    else if(d.kind==='cities'){await loadCities();subj='cities';kc=d.c;redraw();{const L=K[kc].map(c=>'k'+c.k);ksel=decSet(L,d.set)}drawLabels()}
+    else{subj=d.kind;redraw();sel=decSet(order,d.set,{groups:contGroups()});syncActive()}
+    if(!pool().length)throw 0;if(subj!=='ancient')lastModern=subj;
+    if(d.m)mode=d.m==='n'?'name':'find';else if(d.kind!=='mixed'&&mode==='explore')mode='find';
+    document.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===mode));modeHint();drawLabels();
+    applySubj();startQuiz();msg('Code loaded: '+(d.qn?esc(d.qn)+' ('+describe()+')':describe())+'.');if(STUDENT)gateDone();return true}
+  catch(e){useCode.err=e==='old'?'old':'bad';msg(e==='old'?'That code is from an older version of GeoTam. Make the quiz again to get a new code.':'That code doesn’t look right. Check it was copied in full.');return false}}
+
+Promise.all([fetchJSON('data.json?v=3',t=>{const l=$('#load');if(l)l.textContent='Loading map '+t}),fetchJSON('capitals.json?v=3').catch(()=>({}))]).then(async([D,CP])=>{
+  C=D.countries;C.forEach(c=>byC[c.c]=c);order=C.map(c=>c.c).sort();CAP=CP||{};
+  const s=store.get();if(s.qname)$('#qname').value=s.qname;if(s.tlim){$('#tlim').value=s.tlim;$('#tcus').value=s.tcus||4;$('#tcwrap').hidden=s.tlim!=='custom'}
+  sel=new Set((s.sel||[]).filter(c=>byC[c]));if(!sel.size)sel=new Set(C.map(c=>c.c));
+  if(s.mode)mode=s.mode;document.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===mode));modeHint();
+  if(s.lastModern&&ATTR[s.lastModern]&&s.lastModern!=='ancient')lastModern=s.lastModern;
+  if(s.help==='hard')help='hard';if(s.mb){mb=true;document.querySelectorAll('.mbt button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mb==='1'))}document.querySelectorAll('.help button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.help===help));
+  if(s.era&&ERAS.some(([e])=>e===s.era))era=s.era;if(s.fscope)fscope=s.fscope;
+  draw(D);syncActive();
+  try{
+    if(s.subj==='features'){await loadFeatures();subj='features';drawFeatures();const keep=s.fv===3?(s.fsel||[]).filter(id=>byF[id]):[];fsel=keep.length?new Set(keep):defaultSel(fscope)}
+    else if(s.subj==='regions'&&s.kc&&byC[s.kc]){kc=s.kc;await loadRegions(kc);if(!RG[kc]){kc='TWN';await loadRegions(kc)}/* a country no longer offered */subj='regions';drawRegions();const keep=s.rv===1&&s.rc===kc?(s.rsel||[]).filter(id=>byR[id]):[];rsel=new Set(keep.length?keep:Object.keys(byR));rselC=kc}
+    else if(s.subj==='cities'&&s.kc&&byC[s.kc]){await loadCities();subj='cities';kc=s.kc;drawCities();const keep=s.kv===4?(s.ksel||[]).filter(id=>byK[id]):[];ksel=keep.length?new Set(keep):spacedKsel()}
+    else if(s.subj==='mixed'){await Promise.all([loadCities(),loadFeatures()]);subj='mixed';if(s.mv===1){mC=new Set((s.mC||[]).filter(c=>byC[c]));mK=new Set((s.mK||[]).filter(id=>KI[id]));mF=new Set((s.mF||[]).filter(id=>FI[id]))}
+      if(s.mixOpen===false)mixOpen=false;if(s.kc&&(byC[s.kc]||String(s.kc).startsWith('cap:')))kc=s.kc;redraw()}
+    else if(s.subj==='ancient'){await loadEra(era);subj='ancient';drawAncient();const keep=s.av===1?(s.asel||[]).filter(id=>byA[id]&&byA[id].q):[];asel=new Set(keep.length?keep:aQuiz().map(i=>i.id))}
+    else if(s.subj==='capitals'){subj='capitals';drawCaps()}
+  }catch(e){subj='countries';redraw()}
+  renderSetup();drawAdmin();drawLabels();
+  if(STUDENT){$('#gplay').disabled=false;$('#gplay').textContent='Play';$('#gexplore').disabled=false;gateOpen()}else wait();
+}).catch(()=>{const l=$('#load');if(l)l.textContent='The map could not load. Refresh the page to try again.'});
+}
+
+</script>
+</body>
+</html>
